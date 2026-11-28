@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Support\Facades\DB;
 
 class Team extends Model
 {
@@ -37,5 +38,22 @@ class Team extends Model
             'uid',      // Clé locale sur teams
             'uid'       // Clé locale sur users
         );
+    }
+
+    public static function getSmallestTeams()
+    {
+        $teamCounts = DB::table('teams')
+            ->leftJoin('users', 'teams.uid', '=', 'users.team_uid')
+            ->select(
+                'teams.uid',
+                'teams.couleur',
+                DB::raw('COUNT(users.uid) as total')
+            )
+            ->groupBy('teams.uid', 'teams.couleur')
+            ->get();
+
+        $minimum = $teamCounts->min('total');
+
+        return $teamCounts->where('total', $minimum);
     }
 }

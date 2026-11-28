@@ -20,12 +20,29 @@ use Illuminate\Support\Facades\Storage;
 
 
 
+    // Ajouter des points
+    Route::post('/users/{user}/add-points', [
+        TelethonController::class,
+        'addPoints'
+    ])->name('users.addPoints');
+
+    Route::post('/telethon/don', [
+        TelethonController::class,
+        'don'
+    ])->name('don');
+
+    // Supprimer un utilisateur
+    Route::delete('/users/{user}', [
+        TelethonController::class,
+        'destroy_user'
+    ])->name('users.destroy');
 
 
-
-Route::get('/telethon/tele', function () {
-    return view('telethon.app');
+Route::get('/telethon/dashboard', [TelethonController::class,'dashboard'])->name('telethon.dashboard');
+Route::get('/telethon/questions', function(){
+    return view('telethon.questions');
 });
+Route::get('/telethon/tele', [TelethonController::class,'tele']);
 
 
 Route::get('/', [TelethonController::class,'index'])->name('accueil');

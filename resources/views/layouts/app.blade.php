@@ -30,9 +30,9 @@
 <body>
     @include('layouts.theme')
     @stack('start-scripts')
-    
+
     <x-pwa-popup />
-        
+
     @php
         // Code pour gérer le login utilisateur
         if (Auth::check()) {

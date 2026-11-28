@@ -22,6 +22,9 @@
                     <a href="#accueil">Accueil</a>
                     <a href="#evenements">Les événements</a>
                     <a href="#objectif">Notre mission</a>
+                    @if ($admin_telethon ?? "")
+                        <a href="/telethon/dashboard">Admin</a>
+                    @endif
                 </nav>
 
                 @if(Auth::check())
@@ -207,10 +210,8 @@
                         <span class="event-number">01</span>
                         <h3>Défis & challenges</h3>
                         <p>
-                            Relève les défis proposés et montre
-                            de quoi tu es capable !
+                            Question pour un champion, Burger quizz et les énigmes et défie du fort.
                         </p>
-                        <span class="event-label">À DÉCOUVRIR →</span>
                     </article>
 
                     <article class="event-card yellow">
@@ -219,9 +220,8 @@
                         <h3>Jeux & animations</h3>
                         <p>
                             Viens t'amuser et partager un moment
-                            convivial avec les autres participants.
+                            convivial devant un dessin animé et une partie de jeux vidéo.
                         </p>
-                        <span class="event-label">À DÉCOUVRIR →</span>
                     </article>
 
                     <article class="event-card orange">
@@ -232,7 +232,6 @@
                             Défends tes couleurs et tente
                             de décrocher la victoire !
                         </p>
-                        <span class="event-label">À DÉCOUVRIR →</span>
                     </article>
 
                     <article class="event-card green">
@@ -243,7 +242,6 @@
                             Exprime ta créativité à travers
                             des activités originales.
                         </p>
-                        <span class="event-label">À DÉCOUVRIR →</span>
                     </article>
 
                     <article class="event-card pink">
@@ -254,7 +252,6 @@
                             Des moments inattendus pour
                             mettre de l'ambiance !
                         </p>
-                        <span class="event-label">À DÉCOUVRIR →</span>
                     </article>
 
                     <article class="event-card turquoise">
@@ -265,7 +262,6 @@
                             Chaque participation contribue
                             à soutenir la recherche.
                         </p>
-                        <span class="event-label">À DÉCOUVRIR →</span>
                     </article>
 
                 </div>

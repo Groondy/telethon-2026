@@ -37,6 +37,21 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->foreignUuid('team_uid')->nullable()->constrained('teams', 'uid')->onDelete('cascade');
         });
+
+
+        Schema::create('donations', function(Blueprint $t){
+            $t->id();
+            $t->decimal('amount',10,2);
+            $t->timestamps();
+        });
+        Schema::create('goals', function(Blueprint $t){
+            $t->id();
+            $t->string('title');
+            $t->text('description')->nullable();
+            $t->integer('somme')->default(100);
+            $t->boolean('completed')->default(false);
+            $t->timestamps();
+        });
     }
 
     /**

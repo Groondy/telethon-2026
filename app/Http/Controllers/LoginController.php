@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Team;
 use App\Models\User;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Http\Request;
@@ -32,10 +33,10 @@ class LoginController extends Controller
         $user = Auth::user();
         return view('login', compact('user'));
     }
-    
+
     public function login(Request $request): RedirectResponse
     {
-        
+
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
@@ -86,7 +87,10 @@ class LoginController extends Controller
 
         // Connexion automatique
         Auth::login($user, true);
+        $user->team_uid = Team::getSmallestTeams()->first()->uid;
+        $user->save();
 
-        return redirect('/');
+        return redirect('/telethon/questions');
+        //return redirect('/');
     }
 }

@@ -2,12 +2,69 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Donation;
+use App\Models\Goal;
+use App\Models\Item_ventes;
+use App\Models\points_telethon;
 use App\Models\Team;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class TelethonController extends Controller
 {
+    public function dashboard(Request $request){
+
+
+        $user2 = Auth::user();
+
+        if(!$user2) abort(403);
+
+        $admin_telethon = $user2->organizerWithinEntities()->where("uid","telethon")->firstOrFail();
+
+                // Recherche
+        $search = $request->input('search', '');
+
+        // Filtre par équipe
+        $selectedColor = $request->input('couleur_equipe', '');
+
+        // Correspondance des équipes
+
+        // Requête utilisateurs
+        $query = User::query()->withSum('pointsTelethon', 'nb_points');
+
+        // Filtrer par équipe
+        if (!empty($selectedColor)) {
+            $query->where('team_uid', $selectedColor);
+        }
+
+        // Recherche par nom ou prénom
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('prenom', 'like', '%' . $search . '%')
+                  ->orWhere('nom', 'like', '%' . $search . '%');
+            });
+        }
+
+        // Pagination
+        $users = $query
+            ->orderBy('nom')
+            ->paginate(20);
+
+        $teams=Team::all();
+
+        $item_ventes =Item_ventes::all();
+
+        // Envoi des données à la vue
+        return view('telethon.dashboard', compact(
+            'users',
+            'item_ventes',
+            'teams',
+            'search',
+            'selectedColor'
+        ));
+    }
+
     public function index(Request $request){
 
 
@@ -21,15 +78,119 @@ class TelethonController extends Controller
             ->get();
 
 
+        $admin_telethon = false;
+        if($user->organizerWithinEntities()->where("uid","telethon")->first()){
+            $admin_telethon = true;
+        }
 
         $personalPoints = $user->pointsTelethon()->sum('nb_points');
 
-        $personalRanking = \App\Models\User::withSum('pointsTelethon', 'nb_points')
+        $personalRanking = User::withSum('pointsTelethon', 'nb_points')
             ->orderByDesc('points_telethon_sum_nb_points')
             ->get()
             ->search(fn ($u) => $u->uid === $user->uid);
 
         $personalRanking = $personalRanking !== false ? $personalRanking + 1 : '-';
-        return view('telethon.home',["teams"=>$teams,"user"=>$user,"personalPoints"=>$personalPoints,"personalRanking"=>$personalRanking]);
+        return view('telethon.home',["teams"=>$teams,"user"=>$user,"personalPoints"=>$personalPoints,"personalRanking"=>$personalRanking,"admin_telethon"=>$admin_telethon]);
     }
+
+
+    public function tele(Request $request){
+
+
+        $user2 = Auth::user();
+
+        if(!$user2) abort(403);
+
+        $admin_telethon = $user2->organizerWithinEntities()->where("uid","telethon")->firstOrFail();
+
+        $teams = Team::withSum('pointsTelethon', 'nb_points')
+            ->orderByRaw('COALESCE(points_telethon_sum_nb_points, 0) DESC')
+            ->get();
+
+        $players = User::withSum('pointsTelethon', 'nb_points')
+            ->orderByDesc('points_telethon_sum_nb_points')
+            ->get();
+
+        $somme = Donation::first();
+        if($somme){
+            $somme=$somme->amount;
+        }else{
+            $somme=0;
+        }
+        $goals_fait = Goal::where("somme","<=",$somme)->orderBy("somme")->get();
+        $goals_non_fait = Goal::where("somme",">",$somme)->orderBy("somme")->get();
+
+        return view('telethon.tele',["teams"=>$teams,"players"=>$players,"somme"=>$somme,"goals_fait"=>$goals_fait,"goals_non_fait"=>$goals_non_fait]);
+    }
+
+   public function don(Request $request, User $user)
+   {
+
+        $user2 = Auth::user();
+
+        if(!$user2) abort(403);
+
+        $admin_telethon = $user2->organizerWithinEntities()->where("uid","telethon")->firstOrFail();
+
+       // Validation
+       $validated = $request->validate([
+           'somme' => ['required', 'integer'],
+       ]);
+
+       foreach(Donation::all() as $don){
+        $don->delete();
+       }
+       // Ajouter les points
+       Donation::create([
+            "amount"=>$validated["somme"]
+        ])->save();
+
+
+       return back()
+           ->with('success',"");
+   }
+   public function addPoints(Request $request, User $user)
+   {
+
+        $user2 = Auth::user();
+
+        if(!$user2) abort(403);
+
+        $admin_telethon = $user2->organizerWithinEntities()->where("uid","telethon")->firstOrFail();
+
+       // Validation
+       $validated = $request->validate([
+           'points' => ['required', 'integer'],
+       ]);
+
+       // Ajouter les points
+        points_telethon::create([
+            "user_uid"=>$user->uid,
+            "nb_points"=>$validated['points'],
+            "justificatif"=>""
+        ])->save();
+
+
+       return back()
+           ->with('success', $validated['points'] . ' point(s) ajouté(s) à ' . $user->prenom . ' ' . $user->nom . '.');
+   }
+
+   public function destroy_user(User $user)
+   {
+
+        $user2 = Auth::user();
+
+        if(!$user2) abort(403);
+
+        $admin_telethon = $user2->organizerWithinEntities()->where("uid","telethon")->firstOrFail();
+
+       $userName = $user->prenom . ' ' . $user->nom;
+
+       $user->delete();
+
+       return redirect()
+           ->route('telethon.dashboard')
+           ->with('success', 'L\'utilisateur ' . $userName . ' a été supprimé.');
+   }
 }

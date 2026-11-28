@@ -47,7 +47,7 @@
                             value="{{ old('prenom') }}" />
                     </label>
 
-                    <label class="input_groupe">
+                    {{--<label class="input_groupe">
                         <p class="titre">Autres prénoms :</p>
                         <input type="text" name="prenoms" class="input"
                             value="{{ old('prenoms') }}" />
@@ -64,7 +64,7 @@
                         <p class="titre">Date de naissance :</p>
                         <input type="date" name="date_naissance" class="input"
                             value="{{ old('date_naissance') }}" />
-                    </label>
+                    </label>--}}
                 </div>
 
                 {{-- Contact --}}
@@ -79,12 +79,12 @@
                             value="{{ old('email') }}" />
                     </label>
 
-                    <label class="input_groupe">
+                    {{--<label class="input_groupe">
                         <p class="titre">Numéro de téléphone :</p>
                         <input type="tel" name="num_tel" class="input"
                             autocomplete="tel"
                             value="{{ old('num_tel') }}" />
-                    </label>
+                    </label>--}}
                 </div>
 
                 {{-- Sécurité --}}

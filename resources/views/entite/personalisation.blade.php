@@ -104,8 +104,8 @@
 
                     <div class="groupe card">
 
-                        <x-image_file :nameGrpFile="'Logo'" :alea="'logo'" :urlImg="$entite->getLogo?->url() ?? ''"/>
-                
+                        <x-image_file :nameGrpFile="'Logo'" :alea="'logo'" :urlImg="isset($entite) ? ($entite->getLogo?->url() ?? '') : ''"/>
+
 
 						<label class="input_groupe">
 							<p class="titre">Description courte :</p>

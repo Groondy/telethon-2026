@@ -780,11 +780,12 @@ footer {
 .leaderboard-container {
     max-width: 1100px;
     margin: 60px auto 0;
-    display: grid;
+        /*display: grid;*/
     grid-template-columns: 1.5fr 1fr;
     gap: 30px;
     align-items: stretch;
 }
+
 
 // CLASSEMENT
 
@@ -833,8 +834,8 @@ footer {
     }
 
     > img {
-        width: 48px;
-        height: 48px;
+        width: 100px;
+        height: 100px;
         object-fit: contain;
     }
 }

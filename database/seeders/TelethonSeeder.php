@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Donation;
+use App\Models\Goal;
 use App\Models\User;
 use App\Models\Team;
 use App\Models\points_telethon;
@@ -16,9 +18,9 @@ class TelethonSeeder extends Seeder
     {
         // ARTICLES EN VENTE
         $items = [
-            ['label' => 'Crêpe', 'value' => '2', 'prix' => '2'],
-            ['label' => 'Gaufre', 'value' => '2', 'prix' => '2'],
-            ['label' => 'Bonbon', 'value' => '0.50', 'prix' => '2'],
+            ['label' => 'Crêpe', 'value' => '150', 'prix' => '2'],
+            ['label' => 'Gaufre', 'value' => '100', 'prix' => '2'],
+            ['label' => 'Bonbon', 'value' => '50', 'prix' => '2'],
         ];
 
         foreach ($items as $item) {
@@ -35,10 +37,10 @@ class TelethonSeeder extends Seeder
 
         // ÉQUIPES
         $teamsData = [
-            ['uid' => 'e1','label' => 'Équipe rouge', 'couleur' => '#FF0000'],
-            ['uid' => 'e2','label' => 'Équipe bleue', 'couleur' => '#0000FF'],
-            ['uid' => 'e3','label' => 'Équipe verte', 'couleur' => '#008000'],
-            ['uid' => 'e4','label' => 'Équipe jaune', 'couleur' => '#FFFF00'],
+            ['uid' => 'e1','label' => 'Etchebest', 'couleur' => '#ff815a'],
+            ['uid' => 'e2','label' => 'Nabilla', 'couleur' => '#ef6bbf'],
+            ['uid' => 'e3','label' => 'Père Fouras', 'couleur' => '#70c247'],
+            ['uid' => 'e4','label' => 'Lepers', 'couleur' => '#4343ba'],
         ];
 
         $teams = [];
@@ -53,14 +55,61 @@ class TelethonSeeder extends Seeder
             );
         }
 
-        // ADMINISTRATEUR
-        User::updateOrCreate(
-            ['email' => 'nathan.denut@gmail.com'],
+
+
+        Goal::updateOrCreate(
             [
-                'nom' => 'Admin',
-                'password' => Hash::make('1234'),
+                'title' => 'test1',
+                'description' => "des 1",
+                'somme' => 50,
+                'completed' => false,
             ]
         );
+
+
+        Goal::updateOrCreate(
+            [
+                'title' => 'test2',
+                'description' => "des 2",
+                'somme' => 150,
+                'completed' => false,
+            ]
+        );
+
+
+        Goal::updateOrCreate(
+            [
+                'title' => 'test3',
+                'description' => "des 3",
+                'somme' => 30,
+                'completed' => false,
+            ]
+        );
+
+        Goal::updateOrCreate(
+            [
+                'title' => 'test4',
+                'description' => "des 4",
+                'somme' => 250,
+                'completed' => false,
+            ]
+        );
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         // UTILISATEURS DE TEST
         $firstNames = [
