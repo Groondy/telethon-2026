@@ -177,44 +177,6 @@ $futureGoals = $goals_non_fait;
 
                 <div class="objectives-grid">
 
-                    {{-- OBJECTIFS RÉUSSIS --}}
-                    <div class="objectives-card completed-card">
-
-                        <h3>🏆 OBJECTIFS RÉUSSIS</h3>
-
-                        @forelse ($completedGoals as $goal)
-
-                            <div class="goal-item completed">
-
-                                <span class="goal-icon">
-                                    ✅
-                                </span>
-
-                                <div>
-                                    <strong>
-                                        {{ $goal['title'] }}
-                                    </strong>
-
-                                    <small>
-                                        {{ $goal['description'] }}
-                                    </small>
-                                </div>
-
-                                <span class="goal-status">
-                                    RÉUSSI
-                                </span>
-
-                            </div>
-
-                        @empty
-
-                            <p class="empty">
-                                Aucun objectif atteint pour le moment.
-                            </p>
-
-                        @endforelse
-
-                    </div>
 
 
                     {{-- OBJECTIFS FUTURS --}}
@@ -232,7 +194,7 @@ $futureGoals = $goals_non_fait;
 
                                 <div>
                                     <strong>
-                                        {{ $goal['title'] }}
+                                        {{ $goal['title'] }} ({{ $goal['somme'] }} €)
                                     </strong>
 
                                     <small>
@@ -256,6 +218,45 @@ $futureGoals = $goals_non_fait;
 
                     </div>
 
+
+                    {{-- OBJECTIFS RÉUSSIS --}}
+                    <div class="objectives-card completed-card">
+
+                        <h3>🏆 OBJECTIFS RÉUSSIS</h3>
+
+                        @forelse ($completedGoals as $goal)
+
+                            <div class="goal-item completed">
+
+                                <span class="goal-icon">
+                                    ✅
+                                </span>
+
+                                <div>
+                                    <strong>
+                                        {{ $goal['title'] }} ({{ $goal['somme'] }} €)
+                                    </strong>
+
+                                    <small>
+                                        {{ $goal['description'] }}
+                                    </small>
+                                </div>
+
+                                <span class="goal-status">
+                                    RÉUSSI
+                                </span>
+
+                            </div>
+
+                        @empty
+
+                            <p class="empty">
+                                Aucun objectif atteint pour le moment.
+                            </p>
+
+                        @endforelse
+
+                    </div>
                 </div>
 
             </section>

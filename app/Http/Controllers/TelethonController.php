@@ -118,8 +118,8 @@ class TelethonController extends Controller
         }else{
             $somme=0;
         }
-        $goals_fait = Goal::where("somme","<=",$somme)->orderBy("somme")->get();
-        $goals_non_fait = Goal::where("somme",">",$somme)->orderBy("somme")->get();
+        $goals_fait = Goal::where("somme","<=",$somme)->orderBy("somme",'desc')->limit(3)->get();
+        $goals_non_fait = Goal::where("somme",">",$somme)->orderBy("somme",'asc')->limit(3)->get();
 
         return view('telethon.tele',["teams"=>$teams,"players"=>$players,"somme"=>$somme,"goals_fait"=>$goals_fait,"goals_non_fait"=>$goals_non_fait]);
     }
