@@ -32,11 +32,9 @@
                 @if(Auth::check())
                 <a href="/deconnexion" class="nav-button">Se Déconnecter</a>
                 @else
-                <a href="/login" class="nav-button">Se Connecter</a>
+                <a href="{{ route('inscription') }}" class="nav-button">Je m'inscris</a>
                 @endif
             </header>
-
-            @if (!Auth::check())
 
             <section class="hero" id="accueil">
 
@@ -57,8 +55,8 @@
                     </p>
 
                     <div class="hero-buttons">
-                        <a href="/login" class="btn-primary">
-                            Participer à l'aventure →
+                        <a href="{{ route('inscription') }}" class="btn-primary">
+                            Je m'inscris →
                         </a>
                         <a href="#evenements" class="btn-secondary">
                             Découvrir les activités
@@ -94,7 +92,6 @@
                     FAISONS LA DIFFÉRENCE ★
                 </div>
             </div>
-            @endif
 
             <!-- HERO -->
 
@@ -133,11 +130,13 @@
                                 <strong>{{ $team->label }}</strong>
                                 <small>Équipe</small>
                             </div>
+                            {{-- Désactivé : les participants ne se connectent pas (pas de « mon équipe »)
                             @auth
                             @if (auth()->user()->team_uid === $team->uid)
                             <span class="my-team-badge">★ MON ÉQUIPE</span>
                             @endif
                             @endauth
+                            --}}
 
                             <span class="team-points">
                                 {{ $team->points_telethon_sum_nb_points ?? 0 }}
@@ -178,6 +177,7 @@
 
 
             </section>
+            {{-- Désactivé : les participants ne se connectent pas (pas de score personnel)
             @auth
             <!-- SCORE PERSONNEL -->
             <div class="personal-score">
@@ -212,9 +212,8 @@
                 </p>
 
             </div>
-
-            </section>
             @endauth
+            --}}
 
 
             <!-- EVENEMENTS -->
@@ -314,7 +313,7 @@
 
                 <div class="footer-bottom">
                     <span>© 2026 BDH - Tous droits réservés</span>
-                    <span>FAIT AVEC ❤️ POUR LE TÉLÉTHON</span>
+                    <span>FAIT AVEC ❤️ POUR LE TÉLÉTHON · <a href="{{ route('login') }}" title="Espace organisateurs" style="color: inherit;">ESPACE ORGANISATEURS</a></span>
                 </div>
             </footer>
 

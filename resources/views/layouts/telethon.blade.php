@@ -35,7 +35,7 @@
             @if (Auth::check())
                 <a href="/deconnexion" class="nav-button">Se Déconnecter</a>
             @else
-                <a href="/login" class="nav-button">Se Connecter</a>
+                <a href="{{ route('inscription') }}" class="nav-button">Je m'inscris</a>
             @endif
         </header>
 
@@ -60,6 +60,8 @@
                     <a href="{{ route('cgu') }}" target="_blank" rel="noopener noreferrer">CGU</a>
                     ·
                     <a href="{{ route('confidentialite') }}" target="_blank" rel="noopener noreferrer">CONFIDENTIALITÉ</a>
+                    ·
+                    <a href="{{ route('login') }}" title="Espace organisateurs">ESPACE ORGANISATEURS</a>
                 </span>
             </div>
         </footer>

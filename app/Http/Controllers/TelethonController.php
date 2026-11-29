@@ -74,38 +74,20 @@ class TelethonController extends Controller
 
     public function index(Request $request){
 
-
         $user = Auth::user();
 
-        $players = User::withSum('pointsTelethon', 'nb_points')
+        // Classements : participants seulement (les organisateurs ne jouent pas)
+        $players = User::participants()->withSum('pointsTelethon', 'nb_points')
             ->orderByDesc('points_telethon_sum_nb_points')->limit(5)
             ->get();
         $teams = Team::withSum('pointsTelethon', 'nb_points')
             ->orderByRaw('COALESCE(points_telethon_sum_nb_points, 0) DESC')
             ->get();
 
-        if(!$user){
-            return view('telethon.home',["teams"=>$teams,"players"=>$players]);
-        }
+        // Les participants ne se connectent plus : plus de score personnel (bloc commenté dans la vue)
+        $admin_telethon = $user && $user->organizerWithinEntities()->where("uid","telethon")->exists();
 
-
-
-        $admin_telethon = false;
-        if($user->organizerWithinEntities()->where("uid","telethon")->first()){
-            $admin_telethon = true;
-        }
-
-        $personalPoints = $user->pointsTelethon()->sum('nb_points');
-
-
-
-        $personalRanking = User::withSum('pointsTelethon', 'nb_points')
-            ->orderByDesc('points_telethon_sum_nb_points')
-            ->get()
-            ->search(fn ($u) => $u->uid === $user->uid);
-
-        $personalRanking = $personalRanking !== false ? $personalRanking + 1 : '-';
-        return view('telethon.home',["players"=>$players,"teams"=>$teams,"user"=>$user,"personalPoints"=>$personalPoints,"personalRanking"=>$personalRanking,"admin_telethon"=>$admin_telethon]);
+        return view('telethon.home', compact('teams', 'players', 'admin_telethon'));
     }
 
 
@@ -120,7 +102,7 @@ class TelethonController extends Controller
             ->orderByRaw('COALESCE(points_telethon_sum_nb_points, 0) DESC')
             ->get();
 
-        $players = User::withSum('pointsTelethon', 'nb_points')
+        $players = User::participants()->withSum('pointsTelethon', 'nb_points')
             ->orderByDesc('points_telethon_sum_nb_points')
             ->get();
 
