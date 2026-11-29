@@ -34,95 +34,7 @@
                 @endif
             </header>
 
-
-            <!-- HERO -->
-            @auth
-                <!-- CLASSEMENT DES ÉQUIPES -->
-                <section class="leaderboard" id="classement">
-
-                    <div class="section-title">
-                        <span class="section-tag">🏆 LE CLASSEMENT</span>
-                        <h2>
-                            QUI SERA <span>LE GRAND GAGNANT ?</span>
-                        </h2>
-                        <p>
-                            Chaque défi compte ! Découvre les scores des équipes
-                            et suis ta progression.
-                        </p>
-                    </div>
-
-                    <div class="leaderboard-container">
-
-                        <div class="teams-ranking">
-
-                            <div class="ranking-header">
-                                <h3>🏆 Classement des équipes</h3>
-                                <span>ÉDITION 2026</span>
-                            </div>
-                            @foreach ($teams as $index => $team)
-                                <div class="team-ranking {{ $index === 0 ? 'first' : '' }}">
-                                    <span class="rank-position">
-                                        {{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}
-                                    </span>
-
-                                    <img src="/images/telethon/logo_{{ $team->uid }}.png"
-                                        alt="Logo {{ $team->label }}">
-
-                                    <div class="team-info">
-                                        <strong>{{ $team->label }}</strong>
-                                        <small>Équipe</small>
-                                    </div>
-
-                                    @if (auth()->user()->team_uid === $team->uid)
-                                        <span class="my-team-badge">★ MON ÉQUIPE</span>
-                                    @endif
-
-                                    <span class="team-points">
-                                        {{ $team->points_telethon_sum_nb_points ?? 0 }}
-                                        <small>PTS</small>
-                                    </span>
-                                </div>
-                            @endforeach
-
-                        </div>
-
-                        <!-- SCORE PERSONNEL -->
-                        <div class="personal-score">
-
-                            <div class="personal-score-icon">⭐</div>
-
-                            <span class="personal-tag">TON SCORE PERSONNEL</span>
-
-                            <h3>Bravo, champion !</h3>
-
-                            <div class="personal-points">
-                                {{ $personalPoints }} <span>PTS</span>
-                            </div>
-
-                            <div class="personal-divider"></div>
-
-                            <div class="personal-stats">
-                                <div>
-                                    <strong>#{{ $personalRanking }}</strong>
-                                    <span>Classement individuel</span>
-                                </div>
-
-                                <div>
-                                    <strong>{{ $personalPoints }}</strong>
-                                    <span>Points gagnés</span>
-                                </div>
-                            </div>
-
-                            <p>
-                                Continue tes efforts pour faire grimper
-                                le score de ton équipe !
-                            </p>
-
-                        </div>
-
-                </section>
-            @endauth
-            @if (!Auth::check())
+           @if (!Auth::check())
 
                 <section class="hero" id="accueil">
 
@@ -185,6 +97,96 @@
                     </div>
                 </div>
             @endif
+
+            <!-- HERO -->
+
+                <!-- CLASSEMENT DES ÉQUIPES -->
+                <section class="leaderboard" id="classement">
+
+                    <div class="section-title">
+                        <span class="section-tag">🏆 LE CLASSEMENT</span>
+                        <h2>
+                            QUI SERA <span>LE GRAND GAGNANT ?</span>
+                        </h2>
+                        <p>
+                            Chaque défi compte ! Découvre les scores des équipes
+                            et suis ta progression.
+                        </p>
+                    </div>
+
+                    <div class="leaderboard-container">
+
+                        <div class="teams-ranking">
+
+                            <div class="ranking-header">
+                                <h3>🏆 Classement des équipes</h3>
+                                <span>ÉDITION 2026</span>
+                            </div>
+                            @foreach ($teams as $index => $team)
+                                <div class="team-ranking {{ $index === 0 ? 'first' : '' }}">
+                                    <span class="rank-position">
+                                        {{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}
+                                    </span>
+
+                                    <img src="/images/telethon/logo_{{ $team->uid }}.png"
+                                        alt="Logo {{ $team->label }}">
+
+                                    <div class="team-info">
+                                        <strong>{{ $team->label }}</strong>
+                                        <small>Équipe</small>
+                                    </div>
+@auth
+                                    @if (auth()->user()->team_uid === $team->uid)
+                                        <span class="my-team-badge">★ MON ÉQUIPE</span>
+                                    @endif
+@endauth
+
+                                    <span class="team-points">
+                                        {{ $team->points_telethon_sum_nb_points ?? 0 }}
+                                        <small>PTS</small>
+                                    </span>
+                                </div>
+                            @endforeach
+
+                        </div>
+@auth
+                        <!-- SCORE PERSONNEL -->
+                        <div class="personal-score">
+
+                            <div class="personal-score-icon">⭐</div>
+
+                            <span class="personal-tag">TON SCORE PERSONNEL</span>
+
+                            <h3>Bravo, champion !</h3>
+
+                            <div class="personal-points">
+                                {{ $personalPoints }} <span>PTS</span>
+                            </div>
+
+                            <div class="personal-divider"></div>
+
+                            <div class="personal-stats">
+                                <div>
+                                    <strong>#{{ $personalRanking }}</strong>
+                                    <span>Classement individuel</span>
+                                </div>
+
+                                <div>
+                                    <strong>{{ $personalPoints }}</strong>
+                                    <span>Points gagnés</span>
+                                </div>
+                            </div>
+
+                            <p>
+                                Continue tes efforts pour faire grimper
+                                le score de ton équipe !
+                            </p>
+
+                        </div>
+@endauth
+                </section>
+
+
 
 
 

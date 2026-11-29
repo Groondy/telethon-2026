@@ -70,12 +70,14 @@ class TelethonController extends Controller
 
         $user = Auth::user();
 
-        if(!$user){
-            return view('telethon.home');
-        }
+
         $teams = Team::withSum('pointsTelethon', 'nb_points')
             ->orderByRaw('COALESCE(points_telethon_sum_nb_points, 0) DESC')
             ->get();
+
+        if(!$user){
+            return view('telethon.home',["teams"=>$teams]);
+        }
 
 
         $admin_telethon = false;
