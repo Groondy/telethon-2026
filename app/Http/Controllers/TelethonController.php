@@ -65,13 +65,16 @@ class TelethonController extends Controller
 
         $item_ventes =Item_ventes::all();
 
+        $goals = Goal::orderBy('somme')->orderBy('id')->get();
+
         // Envoi des données à la vue
         return view('telethon.dashboard', compact(
             'users',
             'item_ventes',
             'teams',
             'search',
-            'selectedColor'
+            'selectedColor',
+            'goals'
         ));
     }
 
@@ -304,4 +307,60 @@ class TelethonController extends Controller
            ->route('telethon.dashboard')
            ->with('success', 'L\'utilisateur ' . $userName . ' a été supprimé.');
    }
+
+    // ---------- Objectifs de dons ----------
+
+    // Même contrôle que le reste du dashboard : 403 sans connexion, 404 si pas admin Téléthon
+    private function verifierAdmin(): void
+    {
+        $user = Auth::user();
+        if (!$user) abort(403);
+        $user->organizerWithinEntities()->where('uid', 'telethon')->firstOrFail();
+    }
+
+    private function validerObjectif(Request $request): array
+    {
+        return $request->validateWithBag('objectifs', [
+            'titre' => ['required', 'string', 'max:100'],
+            'somme' => ['required', 'integer', 'min:1', 'max:10000000'],
+        ], [
+            'titre.required' => 'Le titre de l\'objectif est obligatoire.',
+            'titre.max' => 'Le titre ne doit pas dépasser 100 caractères.',
+            'somme.required' => 'Le montant est obligatoire.',
+            'somme.integer' => 'Le montant doit être un nombre entier d\'euros.',
+            'somme.min' => 'Le montant doit être d\'au moins 1 €.',
+            'somme.max' => 'Le montant est trop grand.',
+        ]);
+    }
+
+    public function ajouterObjectif(Request $request)
+    {
+        $this->verifierAdmin();
+        $valide = $this->validerObjectif($request);
+
+        Goal::create(['title' => $valide['titre'], 'somme' => $valide['somme']]);
+
+        return redirect(route('telethon.dashboard') . '#objectifs')
+            ->with('success', 'Objectif « ' . $valide['titre'] . ' » ajouté.');
+    }
+
+    public function modifierObjectif(Request $request, Goal $goal)
+    {
+        $this->verifierAdmin();
+        $valide = $this->validerObjectif($request);
+
+        $goal->update(['title' => $valide['titre'], 'somme' => $valide['somme']]);
+
+        return redirect(route('telethon.dashboard') . '#objectifs')
+            ->with('success', 'Objectif « ' . $valide['titre'] . ' » modifié.');
+    }
+
+    public function supprimerObjectif(Goal $goal)
+    {
+        $this->verifierAdmin();
+        $goal->delete();
+
+        return redirect(route('telethon.dashboard') . '#objectifs')
+            ->with('success', 'Objectif « ' . $goal->title . ' » supprimé.');
+    }
 }

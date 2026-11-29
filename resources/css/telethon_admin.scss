@@ -744,3 +744,27 @@
     gap: 1rem;
     flex-wrap: wrap;
 }
+
+/* Objectifs de dons */
+.dashboard-page .objectifs-section {
+    margin-top: 40px;
+
+    .objectif-ajout {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+
+        input[name="titre"] { flex: 1 1 240px; }
+        input[name="somme"] { flex: 0 1 160px; }
+    }
+
+    .objectif-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .objectifs-vide {
+        font-weight: 600;
+    }
+}

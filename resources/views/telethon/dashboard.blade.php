@@ -263,6 +263,70 @@
 
         </div>{{-- fin #resultats --}}
 
+        {{-- Objectifs de dons : affichés sur l'écran télé --}}
+        <section id="objectifs" class="objectifs-section">
+
+            <div class="table-header">
+                <h2>Objectifs</h2>
+            </div>
+
+            @if($errors->objectifs->any())
+                <div class="alert alert-danger">
+                    @foreach($errors->objectifs->all() as $error)
+                        <div>{{ $error }}</div>
+                    @endforeach
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('objectifs.store') }}" class="objectif-ajout">
+                @csrf
+                <input type="text" name="titre" class="form-control" placeholder="Titre (ex. Rasage de Baptiste)"
+                    required maxlength="100" value="{{ old('titre') }}">
+                <input type="number" name="somme" class="form-control" placeholder="Montant en €"
+                    required min="1" step="1" value="{{ old('somme') }}">
+                <button type="submit" class="btn btn-success">Ajouter</button>
+            </form>
+
+            @if($goals->isEmpty())
+                <p class="objectifs-vide">Aucun objectif pour l'instant.</p>
+            @else
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Titre</th><th>Montant (€)</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach($goals as $goal)
+                                <tr>
+                                    <td>
+                                        <input type="text" name="titre" form="objectif-{{ $goal->id }}" class="form-control"
+                                            required maxlength="100" value="{{ $goal->title }}">
+                                    </td>
+                                    <td>
+                                        <input type="number" name="somme" form="objectif-{{ $goal->id }}" class="form-control"
+                                            required min="1" step="1" value="{{ $goal->somme }}">
+                                    </td>
+                                    <td class="objectif-actions">
+                                        <form id="objectif-{{ $goal->id }}" method="POST" action="{{ route('objectifs.update', $goal) }}">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-primary">Enregistrer</button>
+                                        </form>
+                                        <form method="POST" action="{{ route('objectifs.destroy', $goal) }}"
+                                            onsubmit="return confirm('Supprimer cet objectif ?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+
+        </section>
+
 
             {{--<div class="section-content">
                 <h2>Donnation :</h2>

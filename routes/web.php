@@ -55,6 +55,11 @@ use Illuminate\Support\Facades\Storage;
         'destroy_user'
     ])->name('users.destroy');
 
+    // Objectifs de dons (affichés sur l'écran télé)
+    Route::post('/telethon/objectifs', [TelethonController::class, 'ajouterObjectif'])->name('objectifs.store');
+    Route::post('/telethon/objectifs/{goal}/update', [TelethonController::class, 'modifierObjectif'])->name('objectifs.update');
+    Route::delete('/telethon/objectifs/{goal}', [TelethonController::class, 'supprimerObjectif'])->name('objectifs.destroy');
+
 
 Route::get('/telethon/dashboard', [TelethonController::class,'dashboard'])->name('telethon.dashboard');
 // HypAIR désactivé pour le Téléthon : remplacé par /inscription
