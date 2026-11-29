@@ -42,8 +42,14 @@ class Team extends Model
 
     public static function getSmallestTeams()
     {
+        // Seuls les participants comptent : les organisateurs (rôle sur l'entité "telethon") sont ignorés
+        $admins = DB::table('roles')->where('entite_uid', 'telethon')->select('user_uid');
+
         $teamCounts = DB::table('teams')
-            ->leftJoin('users', 'teams.uid', '=', 'users.team_uid')
+            ->leftJoin('users', function ($join) use ($admins) {
+                $join->on('teams.uid', '=', 'users.team_uid')
+                    ->whereNotIn('users.uid', $admins);
+            })
             ->select(
                 'teams.uid',
                 'teams.couleur',

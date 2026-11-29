@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -130,6 +131,15 @@ class User extends Authenticatable
             'entite_uid'
         );
     }
+
+    // Téléthon : participants = tous les utilisateurs sauf les organisateurs (rôle sur l'entité "telethon")
+    public function scopeParticipants(Builder $query): Builder
+    {
+        return $query->whereDoesntHave('organizerWithinEntities', function ($entites) {
+            $entites->where('entites.uid', 'telethon');
+        });
+    }
+
     public function notificationTokens(){
         return $this->hasMany(NotificationToken::class);
     }
