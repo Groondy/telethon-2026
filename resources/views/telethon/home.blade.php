@@ -4,6 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Téléthon 2026 – IMT Nord Europe</title>
+    <meta name="description" content="Le BDH d'IMT Nord Europe se mobilise pour le Téléthon 2026 : une semaine de défis, de jeux et d'animations pour faire avancer la recherche. Inscris-toi !">
     @vite(['resources/css/telethon.scss'])
 </head>
 

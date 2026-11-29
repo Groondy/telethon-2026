@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+node_modules
+vendor
+database/*.sqlite*
+storage/logs/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/cache/data/*
+bootstrap/cache/*.php
+tests
+docs
+Docs
+.superpowers
+.phpunit.result.cache

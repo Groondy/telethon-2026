@@ -1,0 +1,34 @@
+services:
+  site_telethon:
+    build: .
+    container_name: site_telethon
+    restart: always
+    env_file: .env
+    environment:
+      AUTORUN_ENABLED: "true"   # migrations, storage:link et caches Laravel au démarrage
+      PHP_OPCACHE_ENABLE: "1"
+      DB_DATABASE: /var/www/html/storage/database.sqlite
+    volumes:
+      # Seules données conservées hors de l'image : la base SQLite, les sessions, les logs et les fichiers envoyés
+      - ./storage:/var/www/html/storage
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.services.site_telethon.loadbalancer.server.port=8080"
+      # HTTPS
+      - "traefik.http.routers.site_telethon.rule=Host(`telethon.imt-ne.fr`)"
+      - "traefik.http.routers.site_telethon.entrypoints=websecure"
+      - "traefik.http.routers.site_telethon.tls=true"
+      - "traefik.http.routers.site_telethon.tls.certresolver=le"
+      # HTTP -> HTTPS
+      - "traefik.http.routers.site_telethon-http.rule=Host(`telethon.imt-ne.fr`)"
+      - "traefik.http.routers.site_telethon-http.entrypoints=web"
+      - "traefik.http.routers.site_telethon-http.middlewares=site_telethon-redirect"
+      - "traefik.http.middlewares.site_telethon-redirect.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.site_telethon-redirect.redirectscheme.permanent=true"
+
+networks:
+  proxy:
+    external: true
