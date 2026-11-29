@@ -139,7 +139,7 @@
         {{-- Tableau --}}
         <div class="table-container">
 
-            <table>
+            <table class="table-participants">
 
                 <thead>
                     <tr>
@@ -295,7 +295,7 @@
                 <p class="objectifs-vide">Aucun objectif pour l'instant.</p>
             @else
                 <div class="table-container">
-                    <table>
+                    <table class="table-objectifs">
                         <thead>
                             <tr><th>Titre</th><th>Montant (€)</th><th>Actions</th></tr>
                         </thead>

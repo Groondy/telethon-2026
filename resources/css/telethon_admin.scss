@@ -402,6 +402,152 @@
         .filters-section {
             grid-template-columns: 1fr 1fr;
         }
+
+        // Tableaux en cartes : une carte par ligne, plus de défilement horizontal
+        .table-container {
+            overflow: visible;
+            border: none;
+            border-radius: 0;
+        }
+
+        .table-participants,
+        .table-objectifs {
+            thead {
+                display: none;
+            }
+
+            tbody {
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            tbody tr {
+                padding: 1rem;
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 12px;
+
+                &:hover {
+                    background: #ffffff;
+                }
+            }
+
+            tbody td,
+            tbody tr:last-child td {
+                padding: 0;
+                border: none;
+            }
+        }
+
+        // Participant : « Prénom Nom … 250 pts », puis « téléphone · équipe », puis les boutons
+        .table-participants {
+            // Deux colonnes de cartes sur tablette, une seule sur téléphone
+            tbody {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+            }
+
+            tbody tr {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: baseline;
+                gap: 0.3rem 0.35rem;
+
+                // Retour à la ligne entre le nom et le téléphone
+                &::after {
+                    content: "";
+                    order: 2;
+                    flex-basis: 100%;
+                }
+            }
+
+            td:nth-child(1),
+            td:nth-child(2) {
+                font-weight: 800;
+                color: #0f172a;
+            }
+
+            td:nth-child(5) {
+                order: 1;
+                margin-left: auto;
+                font-weight: 800;
+                color: #0f172a;
+
+                &:not(:empty)::after {
+                    content: " pts";
+                    font-size: 0.75rem;
+                    color: #64748b;
+                }
+            }
+
+            td:nth-child(3),
+            td:nth-child(4) {
+                order: 3;
+                color: #64748b;
+                font-size: 0.85rem;
+            }
+
+            td:nth-child(3):empty {
+                display: none;
+            }
+
+            td:nth-child(3):not(:empty) + td::before {
+                content: "· ";
+            }
+
+            .actions-cell {
+                order: 4;
+                flex-basis: 100%;
+                min-width: 0;
+                margin-top: 0.6rem;
+
+                > div {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 0.5rem;
+                }
+
+                .btn {
+                    flex: 1 1 auto;
+                    min-height: 44px;
+                }
+            }
+
+            td[colspan] {
+                flex-basis: 100%;
+            }
+        }
+
+        // Objectif : titre, montant, puis les boutons
+        .table-objectifs {
+            tbody tr {
+                display: flex;
+                flex-direction: column;
+                gap: 0.6rem;
+            }
+
+            .form-control {
+                width: 100%;
+            }
+
+            .objectif-actions form {
+                flex: 1;
+
+                .btn {
+                    width: 100%;
+                    min-height: 44px;
+                }
+            }
+        }
+
+        // Champs plus confortables au doigt (16px : pas de zoom automatique sur iPhone)
+        .objectifs-section .form-control {
+            min-height: 44px;
+            padding: 0.5rem 0.75rem;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
     }
 }
 
@@ -475,46 +621,6 @@
 
             h2 {
                 font-size: 1.2rem;
-            }
-        }
-
-        // Tableau défilant
-        .table-container {
-            border-radius: 12px;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        table {
-            min-width: 680px;
-
-            th,
-            td {
-                padding: 0.8rem;
-                font-size: 0.82rem;
-            }
-        }
-
-        // Actions plus compactes
-        .actions-cell {
-            min-width: 220px;
-
-            form {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 0.4rem;
-                margin-bottom: 0.5rem;
-            }
-
-            input[type="number"] {
-                width: 65px;
-                min-height: 40px;
-            }
-
-            .btn {
-                min-height: 40px;
-                padding: 0.5rem 0.7rem;
-                font-size: 0.8rem;
             }
         }
 

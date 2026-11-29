@@ -60,7 +60,7 @@
                     </label>
                 </div>
 
-                <span>* Les champs marqués d'une astérisque sont obligatoires</span>
+                <span class="note-obligatoire">* Les champs marqués d'une astérisque sont obligatoires</span>
 
                 <button type="submit" class="bouton primaire" style="float:right;">
                     <span>ENREGISTRER</span>

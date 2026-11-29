@@ -109,6 +109,13 @@
         accent-color: var(--pink);
     }
 
+    // Sous la carte : laisse la place à son ombre portée
+    .note-obligatoire {
+        display: block;
+        margin-top: 18px;
+        font-size: 13px;
+    }
+
     .couleur {
         color: var(--pink);
         font-weight: 800;
