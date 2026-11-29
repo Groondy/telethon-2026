@@ -8,8 +8,11 @@ use App\Models\Item_ventes;
 use App\Models\points_telethon;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\InscriptionParticipant;
+use App\Support\Telephone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class TelethonController extends Controller
 {
@@ -31,7 +34,7 @@ class TelethonController extends Controller
         // Correspondance des équipes
 
         // Requête utilisateurs
-        $query = User::query()->withSum('pointsTelethon', 'nb_points');
+        $query = User::query()->participants()->withSum('pointsTelethon', 'nb_points');
 
         // Filtrer par équipe
         if (!empty($selectedColor)) {
@@ -40,9 +43,13 @@ class TelethonController extends Controller
 
         // Recherche par nom ou prénom
         if (!empty($search)) {
-            $query->where(function ($q) use ($search) {
+            $chiffres = preg_replace('/\D/', '', $search); // "06 12" cherche aussi "0612" dans les numéros
+            $query->where(function ($q) use ($search, $chiffres) {
                 $q->where('prenom', 'like', '%' . $search . '%')
                   ->orWhere('nom', 'like', '%' . $search . '%');
+                if ($chiffres !== '') {
+                    $q->orWhere('num_tel', 'like', '%' . $chiffres . '%');
+                }
             });
         }
 
@@ -174,6 +181,30 @@ class TelethonController extends Controller
 
        return back()
            ->with('success', $validated['points'] . ' point(s) ajouté(s) à ' . $user->prenom . ' ' . $user->nom . '.');
+   }
+
+   // Ajout d'un participant par un admin (même règles que l'inscription publique)
+   public function ajouterMembre(Request $request)
+   {
+        $user2 = Auth::user();
+
+        if(!$user2) abort(403);
+
+        $admin_telethon = $user2->organizerWithinEntities()->where("uid","telethon")->firstOrFail();
+
+       $request->merge(['num_tel' => Telephone::normaliser($request->input('num_tel'))]);
+
+       // Sac d'erreurs "ajout" : le dashboard rouvre le cadre avec les erreurs et la saisie
+       $valide = $request->validateWithBag('ajout', InscriptionParticipant::regles(), InscriptionParticipant::messages());
+
+       try {
+           $membre = InscriptionParticipant::creer($valide, rgpd: false);
+       } catch (ValidationException $e) {
+           throw $e->errorBag('ajout');
+       }
+
+       return back()
+           ->with('success', $membre->prenom . ' ' . $membre->nom . ' a été ajouté(e) dans l\'équipe ' . $membre->team->label . '.');
    }
 
    public function editUser(Request $request, User $user)

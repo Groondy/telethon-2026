@@ -27,6 +27,12 @@ use Illuminate\Support\Facades\Storage;
         'addPoints'
     ])->name('users.addPoints');
 
+    // Ajouter un participant depuis le dashboard
+    Route::post('/telethon/membres', [
+        TelethonController::class,
+        'ajouterMembre'
+    ])->name('membres.store');
+
     // Modifier prénom, nom et équipe d'un utilisateur
     Route::get('/users/{user}/edit', [
         TelethonController::class,

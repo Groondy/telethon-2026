@@ -92,7 +92,11 @@
             {{-- En-tête du tableau --}}
             <div class="table-header">
 
-                <h2>Liste des utilisateurs</h2>
+                <h2>Liste des participants</h2>
+
+                <button type="button" class="btn btn-primary" id="ouvrir-ajout">
+                    Ajouter un membre
+                </button>
 
             </div>
 
@@ -137,6 +141,7 @@
                     <tr>
                         <th>Prénom</th>
                         <th>Nom</th>
+                        <th>Téléphone</th>
                         <th>Équipe</th>
                         <th>Points</th>
                         <th class="text-end">Actions</th>
@@ -152,6 +157,8 @@
                             <td>{{ $user->prenom }}</td>
 
                             <td>{{ $user->nom }}</td>
+
+                            <td>{{ \App\Support\Telephone::afficher($user->num_tel) }}</td>
 
                             <td>
                                 {{ $user->team->label ?? "" }}
@@ -220,7 +227,7 @@
                     @empty
 
                         <tr>
-                            <td colspan="5" class="text-center py-4">
+                            <td colspan="6" class="text-center py-4">
 
                                 @if(request('search') || request('couleur_equipe'))
                                     Aucun utilisateur ne correspond à vos critères.
@@ -275,6 +282,45 @@
             </div>--}}
     </div>
 
+
+    {{-- Cadre "Ajouter un membre" : se rouvre tout seul si l'ajout a été refusé (data-ouvrir) --}}
+    <dialog id="ajout-dialog" class="points-dialog" aria-labelledby="ajout-dialog-titre"
+        @if($errors->ajout->any()) data-ouvrir="1" @endif>
+      <div class="points-dialog-contenu">
+
+        <div class="points-dialog-header">
+            <h2 id="ajout-dialog-titre">Ajouter un membre</h2>
+            <button type="button" class="points-dialog-close" aria-label="Fermer">✕</button>
+        </div>
+
+        @if($errors->ajout->any())
+            <div class="alert alert-danger">
+                @foreach($errors->ajout->all() as $error)
+                    <div>{{ ucfirst($error) }}</div>
+                @endforeach
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('membres.store') }}" class="ajout-form">
+            @csrf
+            <label>
+                Prénom
+                <input type="text" name="prenom" required maxlength="255" value="{{ old('prenom') }}">
+            </label>
+            <label>
+                Nom
+                <input type="text" name="nom" required maxlength="255" value="{{ old('nom') }}">
+            </label>
+            <label>
+                Téléphone
+                <input type="tel" name="num_tel" required inputmode="tel" placeholder="06 12 34 56 78" value="{{ old('num_tel') }}">
+            </label>
+            <p class="ajout-note">L'équipe est choisie automatiquement parmi les moins remplies.</p>
+            <button type="submit" class="btn btn-sm btn-success">Ajouter</button>
+        </form>
+
+      </div>
+    </dialog>
 
     {{-- Cadre "Ajouter des points" : un seul pour toute la page.
          Le bouton de chaque ligne y met le nom de la personne et l'adresse d'envoi (script plus bas). --}}
@@ -408,13 +454,27 @@
             mettreAJour();
         });
 
-        dialog.querySelector('.points-dialog-close').addEventListener('click', function () {
-            dialog.close();
+        // ---------- Cadre "Ajouter un membre" ----------
+        const dialogAjout = document.getElementById('ajout-dialog');
+
+        document.getElementById('ouvrir-ajout').addEventListener('click', function () {
+            dialogAjout.showModal();
         });
 
-        // Clic à côté du cadre = fermeture (la touche Échap est gérée par le navigateur)
-        dialog.addEventListener('click', function (e) {
-            if (e.target === dialog) dialog.close();
+        if (dialogAjout.dataset.ouvrir) {
+            dialogAjout.showModal(); // ajout refusé : on rouvre avec les erreurs et la saisie
+        }
+
+        // ---------- Fermeture des cadres ----------
+        document.querySelectorAll('dialog.points-dialog').forEach(function (cadre) {
+            cadre.querySelector('.points-dialog-close').addEventListener('click', function () {
+                cadre.close();
+            });
+
+            // Clic à côté du cadre = fermeture (la touche Échap est gérée par le navigateur)
+            cadre.addEventListener('click', function (e) {
+                if (e.target === cadre) cadre.close();
+            });
         });
     })();
 </script>

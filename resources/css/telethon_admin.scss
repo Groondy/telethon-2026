@@ -693,3 +693,54 @@
         }
     }
 }
+
+// ========================================
+// CADRE "AJOUTER UN MEMBRE"
+// ========================================
+
+.points-dialog .ajout-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+
+    label {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        font-weight: 700;
+    }
+
+    input {
+        min-height: 40px;
+        padding: 0.45rem 0.7rem;
+        box-sizing: border-box;
+        font: inherit;
+        font-weight: 500;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: #f8fafc;
+
+        &:focus {
+            outline: none;
+            border-color: #6366f1;
+        }
+    }
+
+    .ajout-note {
+        margin: 0;
+        font-size: 0.85rem;
+        color: #64748b;
+    }
+
+    button {
+        align-self: flex-end;
+    }
+}
+
+.dashboard-page .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
