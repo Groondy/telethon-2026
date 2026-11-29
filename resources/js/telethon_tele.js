@@ -1,1 +1,205 @@
-// Affichage télé : rempli en tâche 5
+// Affichage télé : affiche les données de #tele-donnees, puis les rafraîchit toutes les 5 s
+// sans recharger la page. Tout texte venant de la base passe par textContent.
+import {
+    formaterNombre, formaterEuros, progression, largeurBarre,
+    objectifsFranchis, leaderUid, messagesFlash,
+} from './telethon_tele/logique.mjs';
+
+const INTERVALLE = 5000;
+const DUREE_ANNONCE = 6000;
+const VITESSE_FLASH = 120; // pixels par seconde
+
+const racine = document.getElementById('tele');
+const $ = (id) => document.getElementById(id);
+
+// ---------- Utilitaires ----------
+
+function element(balise, classe, texte) {
+    const el = document.createElement(balise);
+    if (classe) el.className = classe;
+    if (texte !== undefined) el.textContent = texte;
+    return el;
+}
+
+/** Fait défiler un nombre de son ancienne valeur à la nouvelle (~1 s). */
+function animerNombre(el, valeur, format) {
+    const depart = Number(el.dataset.valeur ?? valeur);
+    el.dataset.valeur = valeur;
+    if (depart === valeur) { el.textContent = format(valeur); return; }
+
+    const debut = performance.now();
+    const etape = (maintenant) => {
+        const t = Math.min(1, (maintenant - debut) / 1000);
+        const lisse = 1 - Math.pow(1 - t, 3);
+        el.textContent = format(depart + (valeur - depart) * lisse);
+        if (t < 1 && el.dataset.valeur === String(valeur)) requestAnimationFrame(etape);
+    };
+    requestAnimationFrame(etape);
+}
+
+/** Remet les éléments dans le nouvel ordre en animant le déplacement (technique FLIP). */
+function reordonner(conteneur, elements) {
+    const avant = new Map([...conteneur.children].map((el) => [el, el.getBoundingClientRect().top]));
+    [...conteneur.children].forEach((el) => { if (!elements.includes(el)) el.remove(); });
+    elements.forEach((el) => conteneur.appendChild(el));
+
+    elements.forEach((el) => {
+        if (!avant.has(el)) { el.classList.add('entree'); return; }
+        const decalage = avant.get(el) - el.getBoundingClientRect().top;
+        if (decalage) {
+            el.animate([{ transform: `translateY(${decalage}px)` }, { transform: 'none' }],
+                { duration: 700, easing: 'ease-in-out' });
+        }
+    });
+}
+
+// ---------- Blocs de l'écran ----------
+
+const lignesEquipes = new Map();
+function afficherEquipes(equipes) {
+    const max = equipes[0]?.points ?? 0;
+    const lignes = equipes.map((equipe, index) => {
+        let ligne = lignesEquipes.get(equipe.uid);
+        if (!ligne) {
+            ligne = element('li', 'tele-equipe');
+            ligne.append(element('span', 'tele-equipe-rang'), element('span', 'tele-equipe-nom'));
+            const piste = element('div', 'tele-equipe-piste');
+            const barre = element('div', 'tele-equipe-barre');
+            barre.append(element('span', 'tele-equipe-points'));
+            piste.append(barre);
+            ligne.append(piste);
+            lignesEquipes.set(equipe.uid, ligne);
+        }
+        const premier = index === 0 && equipe.points > 0;
+        ligne.classList.toggle('premier', premier);
+        ligne.querySelector('.tele-equipe-rang').textContent = index + 1;
+        ligne.querySelector('.tele-equipe-nom').textContent = equipe.label + (premier ? ' 👑' : '');
+        const barre = ligne.querySelector('.tele-equipe-barre');
+        barre.style.background = equipe.couleur;
+        barre.style.width = largeurBarre(equipe.points, max) + '%';
+        animerNombre(barre.querySelector('.tele-equipe-points'), equipe.points, formaterNombre);
+        return ligne;
+    });
+    reordonner($('equipes'), lignes);
+}
+
+const lignesJoueurs = new Map();
+function afficherTop10(joueurs) {
+    const lignes = joueurs.map((joueur, index) => {
+        let ligne = lignesJoueurs.get(joueur.uid);
+        if (!ligne) {
+            ligne = element('li', 'tele-joueur');
+            ligne.append(element('span', 'tele-joueur-rang'), element('span', 'tele-joueur-nom'),
+                element('span', 'tele-joueur-points'));
+            lignesJoueurs.set(joueur.uid, ligne);
+        }
+        ligne.classList.toggle('premier', index === 0);
+        const rang = ligne.querySelector('.tele-joueur-rang');
+        rang.textContent = index + 1;
+        rang.style.background = joueur.couleur;
+        ligne.querySelector('.tele-joueur-nom').textContent = joueur.nom;
+        animerNombre(ligne.querySelector('.tele-joueur-points'), joueur.points, formaterNombre);
+        return ligne;
+    });
+    [...lignesJoueurs.keys()].forEach((uid) => {
+        if (!joueurs.some((j) => j.uid === uid)) lignesJoueurs.delete(uid);
+    });
+    reordonner($('top10'), lignes);
+}
+
+function afficherObjectifs(donnees) {
+    const atteint = $('objectif-atteint');
+    atteint.hidden = !donnees.objectif_atteint;
+    if (donnees.objectif_atteint) {
+        atteint.textContent = `✅ ${donnees.objectif_atteint.titre} · ${formaterEuros(donnees.objectif_atteint.somme)}`;
+    }
+
+    $('objectifs-suivants').replaceChildren(...donnees.objectifs_suivants.map((objectif, index) =>
+        element('li', 'tele-objectif' + (index === 0 ? ' prochain' : ''),
+            `${index === 0 ? '🎯 ' : ''}${formaterEuros(objectif.somme)} · ${objectif.titre}`)));
+}
+
+function afficherArgent(donnees) {
+    animerNombre($('total'), donnees.total_euros, formaterEuros);
+    const { pourcent, prochain } = progression(donnees);
+    $('barre-argent').style.width = pourcent + '%';
+    $('palier').textContent = prochain
+        ? `Prochain palier : ${formaterEuros(prochain.somme)}`
+        : (donnees.objectif_atteint ? 'Tous les objectifs sont atteints !' : '');
+}
+
+// ---------- Bandeau FLASH : le texte ne change qu'à la fin d'un passage ----------
+
+const flash = $('flash-texte');
+let textePrevu = '';
+function regleVitesse() {
+    const distance = flash.scrollWidth; // padding-left 100 % + texte
+    flash.style.setProperty('--duree', Math.max(10, distance / VITESSE_FLASH) + 's');
+}
+function prevoirFlash(messages) {
+    textePrevu = messages.join('   ★   ');
+    if (!flash.textContent) { flash.textContent = textePrevu; regleVitesse(); }
+}
+flash.addEventListener('animationiteration', () => {
+    if (flash.textContent !== textePrevu) { flash.textContent = textePrevu; regleVitesse(); }
+});
+
+// ---------- Annonce plein écran ----------
+
+const fileAnnonces = [];
+let annonceEnCours = false;
+function annoncer(objectifs) {
+    fileAnnonces.push(...objectifs);
+    if (!annonceEnCours) suivante();
+}
+function suivante() {
+    const objectif = fileAnnonces.shift();
+    const annonce = $('annonce');
+    if (!objectif) { annonce.hidden = true; annonceEnCours = false; return; }
+    annonceEnCours = true;
+    $('annonce-titre').textContent = `🎉 ${objectif.titre} · ${formaterEuros(objectif.somme)}`;
+    annonce.hidden = false;
+    annonce.style.animation = 'none'; void annonce.offsetWidth; annonce.style.animation = ''; // rejoue l'entrée
+    setTimeout(suivante, DUREE_ANNONCE);
+}
+
+// ---------- Horloge ----------
+
+function horloge() {
+    $('horloge').textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+}
+horloge();
+setInterval(horloge, 10000);
+
+// ---------- Boucle ----------
+
+let etat = JSON.parse($('tele-donnees').textContent);
+let leader = null;
+
+function appliquer(donnees, ancien) {
+    afficherEquipes(donnees.equipes);
+    afficherTop10(donnees.top10);
+    afficherObjectifs(donnees);
+    afficherArgent(donnees);
+    prevoirFlash(messagesFlash(donnees, leader));
+    leader = leaderUid(donnees);
+    annoncer(objectifsFranchis(ancien, donnees));
+}
+
+async function rafraichir() {
+    try {
+        const reponse = await fetch(racine.dataset.url, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+        if (reponse.ok) {
+            const nouveau = await reponse.json();
+            appliquer(nouveau, etat);
+            etat = nouveau;
+        }
+    } catch {
+        // réseau coupé ou serveur indisponible : on garde l'affichage et on réessaie
+    } finally {
+        setTimeout(rafraichir, INTERVALLE);
+    }
+}
+
+appliquer(etat, null);
+setTimeout(rafraichir, INTERVALLE);
