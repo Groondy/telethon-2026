@@ -42,7 +42,12 @@ class TelethonAccueilTest extends TestCase
     {
         $this->get('/')->assertSee('Victor')->assertDontSee('Ada');
 
-        $this->actingAs($this->admin)->get('/telethon/tele')
+        // L'écran télé s'ouvre avec sa clé secrète, sans connexion ; son top 10 ignore les participants à 0 point
+        config(['telethon.tele_cle' => 'cle-secrete']);
+        DB::table('points_telethon')->insert([
+            'uid' => (string) Str::uuid(), 'user_uid' => User::where('prenom', 'Victor')->value('uid'), 'nb_points' => 10, 'justificatif' => '',
+        ]);
+        $this->get('/telethon/tele?cle=cle-secrete')
             ->assertOk()
             ->assertSee('Victor')
             ->assertDontSee('Ada');
