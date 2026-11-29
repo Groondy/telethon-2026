@@ -7,6 +7,7 @@ use App\Http\Controllers\ReseauSocialController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\EntiteController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\InscriptionController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\PushNotificationController;
@@ -50,9 +51,17 @@ use Illuminate\Support\Facades\Storage;
 
 
 Route::get('/telethon/dashboard', [TelethonController::class,'dashboard'])->name('telethon.dashboard');
+// HypAIR désactivé pour le Téléthon : remplacé par /inscription
+/*
 Route::get('/telethon/questions', function(){
     return view('telethon.questions');
 });
+*/
+
+// Inscription publique des participants (sans compte)
+Route::get('/inscription', [InscriptionController::class, 'formulaire'])->name('inscription');
+Route::post('/inscription', [InscriptionController::class, 'enregistrer']);
+Route::get('/inscription/resultat', [InscriptionController::class, 'resultat'])->name('inscription.resultat');
 Route::get('/telethon/tele', [TelethonController::class,'tele']);
 
 
