@@ -572,3 +572,124 @@
     }
 }
 
+// ========================================
+// CADRE "AJOUTER DES POINTS"
+// ========================================
+
+.points-dialog {
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100vh - 64px);
+    padding: 0; // la marge est sur .points-dialog-contenu (un clic sur le fond ferme le cadre)
+    border: 3px solid #101010;
+    border-radius: 20px;
+    box-shadow: 6px 6px 0 #101010;
+    color: #1e293b;
+    font-family: 'Montserrat', sans-serif;
+
+    &::backdrop {
+        background: rgba(16, 16, 16, 0.55);
+    }
+
+    .points-dialog-contenu {
+        padding: 1.5rem;
+    }
+
+    .points-dialog-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+
+        h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+    }
+
+    .points-dialog-close {
+        padding: 0.25rem 0.5rem;
+        font-size: 1.1rem;
+        line-height: 1;
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    .points-manuel {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+
+        label {
+            font-weight: 700;
+        }
+
+        input {
+            width: 120px;
+            min-height: 38px;
+            padding: 0.4rem 0.6rem;
+            box-sizing: border-box;
+            font: inherit;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+
+            &:focus {
+                outline: none;
+                border-color: #6366f1;
+            }
+        }
+    }
+
+    .points-dialog-sous-titre {
+        margin: 1.5rem 0 0.75rem;
+        font-weight: 700;
+    }
+
+    // Grille d'articles : défile si la liste est longue
+    .points-items {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        gap: 0.6rem;
+        max-height: 45vh;
+        overflow-y: auto;
+        padding: 4px;
+
+        form {
+            margin: 0;
+        }
+    }
+
+    .points-item {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.2rem;
+        padding: 0.8rem 0.5rem;
+        font: inherit;
+        color: #101010;
+        background: #FFF9EC;
+        border: 2px solid #101010;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: transform 0.15s ease, background 0.15s ease;
+
+        strong {
+            font-weight: 800;
+        }
+
+        span {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        &:hover {
+            background: #FFC914;
+            transform: translateY(-2px);
+        }
+    }
+}

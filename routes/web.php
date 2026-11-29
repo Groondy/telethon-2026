@@ -26,6 +26,17 @@ use Illuminate\Support\Facades\Storage;
         'addPoints'
     ])->name('users.addPoints');
 
+    // Modifier prénom, nom et équipe d'un utilisateur
+    Route::get('/users/{user}/edit', [
+        TelethonController::class,
+        'editUser'
+    ])->name('users.edit');
+
+    Route::post('/users/{user}/update', [
+        TelethonController::class,
+        'updateUser'
+    ])->name('users.update');
+
     Route::post('/telethon/don', [
         TelethonController::class,
         'don'
@@ -47,11 +58,14 @@ Route::get('/telethon/tele', [TelethonController::class,'tele']);
 
 Route::get('/', [TelethonController::class,'index'])->name('accueil');
 
+// HypAIR désactivé pour le Téléthon (les adresses inconnues redirigent vers / : voir Route::fallback en bas)
+/*
 Route::get('/accueil', function(){
     return view('accueil');
 });//->name('accueil');
 
 Route::get('/home',[UserController::class,'home']);
+*/
 
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'loginPage')->name('login');
@@ -79,7 +93,8 @@ Route::get('/confidentialite', function () {
 })->name('confidentialite');
 
 
-
+// HypAIR désactivé pour le Téléthon : administration, entités, calendrier, contact, profils
+/*
 Route::prefix('/admin_dashboard')->group(function(){
     Route::get('/',[UserController::class,"index_su"])->name("index_SU");
 
@@ -176,6 +191,7 @@ Route::controller(UserController::class)->group(function () {
     Route::get('/choix-campus/{campus}', 'choix_campus');
     Route::get('/reset_choix', 'reset_choix_promo_campus');
 });
+*/
 
 
 Route::get('/files/{disk}/{path}', function ($disk,$path) {
@@ -189,6 +205,8 @@ Route::get('/files/{disk}/{path}', function ($disk,$path) {
     return response()->file($file);
 })->where('path', '.*');
 
+// HypAIR désactivé pour le Téléthon : application mobile (PWA) et notifications push
+/*
 // Offline page for PWA & NOTIFICATIONS
 Route::get('/offline', function () {
 
@@ -196,6 +214,12 @@ Route::get('/offline', function () {
 });
 
 Route::post('/souscrire', [PushNotificationController::class, 'souscrireNotifications']);
+*/
+
+// Téléthon : toute adresse inconnue (dont les anciennes pages HypAIR) renvoie vers l'accueil
+Route::fallback(function () {
+    return redirect('/');
+});
 
 // ------------------------------------------------------------------------------------------------ //
 

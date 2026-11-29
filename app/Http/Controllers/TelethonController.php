@@ -176,6 +176,54 @@ class TelethonController extends Controller
            ->with('success', $validated['points'] . ' point(s) ajouté(s) à ' . $user->prenom . ' ' . $user->nom . '.');
    }
 
+   public function editUser(Request $request, User $user)
+   {
+        $user2 = Auth::user();
+
+        if(!$user2) abort(403);
+
+        $admin_telethon = $user2->organizerWithinEntities()->where("uid","telethon")->firstOrFail();
+
+        $teams = Team::all();
+
+        // Recherche et filtre du dashboard, pour y revenir au même endroit
+        $retour = array_filter($request->only(['search', 'couleur_equipe', 'page']));
+
+        return view('telethon.edit_user', compact('user', 'teams', 'retour'));
+   }
+
+   public function updateUser(Request $request, User $user)
+   {
+        $user2 = Auth::user();
+
+        if(!$user2) abort(403);
+
+        $admin_telethon = $user2->organizerWithinEntities()->where("uid","telethon")->firstOrFail();
+
+       // Validation (équipe vide = aucune équipe)
+       $validated = $request->validate([
+           'prenom' => ['required', 'string', 'max:255'],
+           'nom' => ['required', 'string', 'max:255'],
+           'team_uid' => ['nullable', 'exists:teams,uid'],
+       ], [
+           'prenom.required' => 'le prénom est obligatoire.',
+           'nom.required' => 'le nom est obligatoire.',
+           '*.max' => 'un champ dépasse 255 caractères.',
+           'team_uid.exists' => "l'équipe choisie n'existe pas.",
+       ]);
+
+       $user->prenom = $validated['prenom'];
+       $user->nom = $validated['nom'];
+       $user->team_uid = $validated['team_uid'] ?? null;
+       $user->save();
+
+       $retour = array_filter($request->only(['search', 'couleur_equipe', 'page']));
+
+       return redirect()
+           ->route('telethon.dashboard', $retour)
+           ->with('success', $user->prenom . ' ' . $user->nom . ' a été modifié(e).');
+   }
+
    public function destroy_user(User $user)
    {
 

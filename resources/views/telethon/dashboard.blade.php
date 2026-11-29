@@ -1,9 +1,9 @@
-@extends('layouts.app')
+@extends('layouts.telethon')
 
-@section('title', 'Tableau de bord Administrateur')
+@section('titre', 'Tableau de bord Administrateur')
 
 @pushonce('styles')
-    @vite(['resources/css/telethon_admin.scss','resources/css/formulaire.scss'])
+    @vite(['resources/css/telethon_admin.scss'])
 @endpushonce
 
 @section('content')
@@ -33,8 +33,8 @@
     {{-- Carte principale --}}
     <div class="dashboard-card">
 
-        {{-- Recherche et filtre --}}
-        <form action="{{ route('telethon.dashboard') }}" method="GET">
+        {{-- Recherche et filtre : mis à jour sans recharger la page (script en bas) --}}
+        <form action="{{ route('telethon.dashboard') }}" method="GET" id="recherche-form">
 
             <div class="filters-section">
 
@@ -75,7 +75,7 @@
 
                             <option
                                 value="{{ $team->uid }}"
-                                {{ request('couleur_equipe') == $team->couleur ? 'selected' : '' }}
+                                {{ request('couleur_equipe') == $team->uid ? 'selected' : '' }}
                             >
                                 {{ $team->label ?? ''}}
                             </option>
@@ -97,12 +97,8 @@
             </div>
 
 
-            {{-- Boutons de recherche --}}
+            {{-- Bouton de réinitialisation --}}
             <div class="d-flex gap-2 mb-3">
-
-                <button type="submit" class="btn btn-primary">
-                    Rechercher
-                </button>
 
                 <a
                     href="{{ route('telethon.dashboard') }}"
@@ -129,6 +125,8 @@
             </div>
         @endif
 
+        {{-- Résultats (tableau + pagination) : zone remplacée par la recherche dynamique --}}
+        <div id="resultats">
 
         {{-- Tableau --}}
         <div class="table-container">
@@ -137,7 +135,6 @@
 
                 <thead>
                     <tr>
-                        <th>ID</th>
                         <th>Prénom</th>
                         <th>Nom</th>
                         <th>Équipe</th>
@@ -151,8 +148,6 @@
                     @forelse($users as $user)
 
                         <tr>
-
-                            <td>{{ $user->uid }}</td>
 
                             <td>{{ $user->prenom }}</td>
 
@@ -168,6 +163,13 @@
 
                                 <div class="d-flex justify-content-end gap-2 flex-wrap">
 
+                                    <a
+                                        href="{{ route('users.edit', [$user->uid] + request()->only(['search', 'couleur_equipe', 'page'])) }}"
+                                        class="btn btn-sm btn-warning"
+                                    >
+                                        Modifier
+                                    </a>
+
                                     {{-- Actions désactivées pour le moment --}}
 
 
@@ -180,62 +182,15 @@
                                         Modifier
                                     </a>- --}}
 
-                                    Ajouter des points :
-
-                                    <form
-                                        action="{{ route('users.addPoints', $user->uid) }}"
-                                        method="POST"
-                                        class="d-flex gap-1"
+                                    {{-- Ouvre le cadre "Ajouter des points" (en bas de page) pour cette personne --}}
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-success open-points"
+                                        data-points-url="{{ route('users.addPoints', $user->uid) }}"
+                                        data-nom="{{ $user->prenom }} {{ $user->nom }}"
                                     >
-                                        @csrf
-
-                                        <input
-                                            type="number"
-                                            name="points"
-                                            class="form-control form-control-sm"
-                                            placeholder="Points"
-                                            required
-                                            style="width: 90px;color: black"
-
-                                        >
-
-                                        <button
-                                            type="submit"
-                                            class="btn btn-sm btn-success"
-                                        >
-                                            Ajouter
-                                        </button>
-
-                                    </form>
-
-
-                                    @foreach($item_ventes as $iv)
-                                        <form
-                                        action="{{ route('users.addPoints', $user->uid) }}"
-                                        method="POST"
-                                        class="d-flex gap-1"
-                                    >
-                                        @csrf
-
-                                        <input
-                                            type="number"
-                                            name="points"
-                                            class="form-control form-control-sm"
-                                            placeholder="Points"
-                                            required
-                                            style="width: 90px; display: none;"
-                                            value="{{ $iv->value }}"
-                                            >
-
-                                        <button
-                                            type="submit"
-                                            class="btn btn-sm btn-success"
-                                        >
-                                            {{ $iv->label }}
-                                        </button>
-
-                                    </form>
-                                    @endforeach
+                                        Ajouter des points
+                                    </button>
 
                                     {{--Supprimer utilisateur :
 
@@ -265,7 +220,7 @@
                     @empty
 
                         <tr>
-                            <td colspan="6" class="text-center py-4">
+                            <td colspan="5" class="text-center py-4">
 
                                 @if(request('search') || request('couleur_equipe'))
                                     Aucun utilisateur ne correspond à vos critères.
@@ -299,6 +254,8 @@
 
         </div>
 
+        </div>{{-- fin #resultats --}}
+
 
             {{--<div class="section-content">
                 <h2>Donnation :</h2>
@@ -319,7 +276,148 @@
     </div>
 
 
+    {{-- Cadre "Ajouter des points" : un seul pour toute la page.
+         Le bouton de chaque ligne y met le nom de la personne et l'adresse d'envoi (script plus bas). --}}
+    <dialog id="points-dialog" class="points-dialog" aria-labelledby="points-dialog-titre">
+      <div class="points-dialog-contenu">
+
+        <div class="points-dialog-header">
+            <h2 id="points-dialog-titre">Ajouter des points à <span class="points-dialog-nom"></span></h2>
+            <button type="button" class="points-dialog-close" aria-label="Fermer">✕</button>
+        </div>
+
+        {{-- Ajout manuel --}}
+        <form method="POST" class="points-form points-manuel">
+            @csrf
+            <label for="points-manuel">Points :</label>
+            <input type="number" name="points" id="points-manuel" placeholder="Ex : 200" required>
+            <button type="submit" class="btn btn-sm btn-success">Ajouter</button>
+        </form>
+
+        {{-- Articles : un clic ajoute directement leurs points --}}
+        @if($item_ventes->isNotEmpty())
+            <p class="points-dialog-sous-titre">Ou choisir un article :</p>
+
+            <div class="points-items">
+                @foreach($item_ventes as $iv)
+                    <form method="POST" class="points-form">
+                        @csrf
+                        <input type="hidden" name="points" value="{{ $iv->value }}">
+                        <button type="submit" class="points-item">
+                            <strong>{{ $iv->label }}</strong>
+                            <span>{{ $iv->value }} pts</span>
+                        </button>
+                    </form>
+                @endforeach
+            </div>
+        @endif
+
+      </div>
+    </dialog>
 
 </div>
+
+@push('end-scripts')
+<script>
+    (function () {
+        // ---------- Cadre "Ajouter des points" ----------
+        const dialog = document.getElementById('points-dialog');
+
+        // Écoute au niveau du document : marche aussi pour les lignes remplacées par la recherche
+        document.addEventListener('click', function (e) {
+            const bouton = e.target.closest('.open-points');
+            if (!bouton) return;
+
+            dialog.querySelector('.points-dialog-nom').textContent = bouton.dataset.nom;
+            dialog.querySelectorAll('.points-form').forEach(function (form) {
+                form.action = bouton.dataset.pointsUrl;
+            });
+            dialog.querySelector('.points-manuel').reset();
+            dialog.showModal();
+        });
+
+        // ---------- Recherche dynamique ----------
+        const form = document.getElementById('recherche-form');
+        const resultats = document.getElementById('resultats');
+        let minuteur = null;
+        let derniereRequete = 0;
+
+        // Adresse de la recherche en cours (on repart page 1 quand la recherche change)
+        function urlRecherche() {
+            const params = new URLSearchParams(new FormData(form));
+            [...params.keys()].forEach(function (cle) {
+                if (!params.get(cle)) params.delete(cle); // URL propre : pas de "search=" vide
+            });
+            return form.action + (params.toString() ? '?' + params : '');
+        }
+
+        function mettreAJour() {
+            charger(urlRecherche());
+        }
+
+        // Charge une adresse du dashboard en arrière-plan et remplace seulement #resultats
+        function charger(url, defiler) {
+            const numero = ++derniereRequete;
+
+            fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(function (reponse) {
+                    if (!reponse.ok) throw new Error(reponse.status);
+                    return reponse.text();
+                })
+                .then(function (html) {
+                    if (numero !== derniereRequete) return; // une recherche plus récente est partie entre-temps
+                    const nouvelle = new DOMParser().parseFromString(html, 'text/html').getElementById('resultats');
+                    if (!nouvelle) return;
+                    resultats.innerHTML = nouvelle.innerHTML;
+                    history.replaceState(null, '', url); // rechargement ou retour = même recherche et même page
+                    if (defiler && resultats.getBoundingClientRect().top < 0) {
+                        resultats.scrollIntoView({ behavior: 'smooth' }); // nouvelle page : revenir en haut du tableau
+                    }
+                })
+                .catch(function () {
+                    window.location.href = url; // en cas de souci réseau, chargement classique de la page
+                });
+        }
+
+        // Pagination dynamique : les liens de page sont chargés sans recharger la page
+        resultats.addEventListener('click', function (e) {
+            const lien = e.target.closest('.pagination-section a[href]');
+            if (!lien || e.ctrlKey || e.metaKey || e.shiftKey) return; // Ctrl+clic = nouvel onglet, comme d'habitude
+            e.preventDefault();
+            clearTimeout(minuteur);
+            charger(lien.href, true);
+        });
+
+        form.addEventListener('input', function (e) {
+            if (e.target.name !== 'search') return;
+            clearTimeout(minuteur);
+            minuteur = setTimeout(mettreAJour, 300);
+        });
+
+        form.addEventListener('change', function (e) {
+            if (e.target.name === 'couleur_equipe') {
+                clearTimeout(minuteur);
+                mettreAJour();
+            }
+        });
+
+        // Touche Entrée : recherche immédiate, sans recharger
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            clearTimeout(minuteur);
+            mettreAJour();
+        });
+
+        dialog.querySelector('.points-dialog-close').addEventListener('click', function () {
+            dialog.close();
+        });
+
+        // Clic à côté du cadre = fermeture (la touche Échap est gérée par le navigateur)
+        dialog.addEventListener('click', function (e) {
+            if (e.target === dialog) dialog.close();
+        });
+    })();
+</script>
+@endpush
 
 @endsection

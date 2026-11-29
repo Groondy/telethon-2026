@@ -1,12 +1,6 @@
-@extends('layouts.vide')
+@extends('layouts.telethon')
 
 @section('titre', 'Créer un compte')
-
-@pushonce('styles')
-    @vite([
-        'resources/css/formulaire.scss',
-    ])
-@endpushonce
 
 @section('content')
 

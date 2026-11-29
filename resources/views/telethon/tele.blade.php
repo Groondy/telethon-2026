@@ -4,6 +4,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <title>Téléthon 2026 – Affichage télé</title>
     @vite(['resources/css/telethon_tele.scss'])
 </head>
 

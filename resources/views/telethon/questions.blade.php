@@ -1,18 +1,8 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Formulaire</title>
+@extends('layouts.telethon')
 
+@section('titre', 'Formulaire de satisfaction')
 
-    @vite(['resources/css/default.scss',
-    'resources/css/importants/layout-without-sidebar.scss',
-    'resources/css/components/select-popup.scss',
-    'resources/css/formulaire.scss',
-    'resources/css/components/pwa-popup.scss'])
-</head>
-<body>
-
+@section('content')
 
     <main id="main-content">
         <section>
@@ -133,6 +123,4 @@
         </section>
     </main>
 
-
-</body>
-</html>
+@endsection

@@ -1,0 +1,152 @@
+// ============================================
+// TELETHON - PAGES DE LA MISE EN PAGE COMMUNE (layouts/telethon)
+// Habille les classes de formulaire héritées de HypAIR
+// (groupe, input_groupe, bouton primaire...) aux couleurs du Téléthon.
+// Les variables (--yellow, --pink...) viennent de .home dans telethon.scss.
+// ============================================
+
+.telethon-layout {
+    overflow: visible; // .home masque le débordement, ce qui couperait le tableau du dashboard
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.telethon-layout footer a {
+    color: var(--black);
+    text-decoration: none;
+}
+
+.telethon-layout footer a:hover {
+    color: var(--pink);
+}
+
+.telethon-main {
+    flex: 1;
+    width: 100%;
+
+    // Pages formulaires : connexion, inscription, questions
+    > section,
+    > #main-content > section {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 50px 24px 70px;
+    }
+
+    h1 {
+        font-size: clamp(32px, 5vw, 52px);
+        line-height: 1;
+        font-weight: 900;
+        letter-spacing: -2px;
+        text-transform: uppercase;
+        margin: 0 0 15px;
+    }
+
+    h2 {
+        font-size: 14px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--pink);
+        margin: 35px 0 12px;
+    }
+
+    .explication {
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.7;
+    }
+
+    .groupe.card {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 25px;
+        background: #fff;
+        border: 3px solid var(--black);
+        border-radius: 20px;
+        box-shadow: 6px 6px 0 var(--black);
+    }
+
+    .input_groupe {
+        display: block;
+
+        .titre {
+            margin: 0 0 8px;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .description {
+            margin: 0 0 8px;
+            font-size: 12px;
+            font-weight: 600;
+            opacity: .7;
+        }
+    }
+
+    .input {
+        width: 100%;
+        padding: 13px 15px;
+        font: inherit;
+        font-weight: 600;
+        color: var(--black);
+        background: var(--cream);
+        border: 2px solid var(--black);
+        border-radius: 12px;
+
+        &:focus {
+            outline: 3px solid var(--turquoise);
+            outline-offset: 2px;
+        }
+    }
+
+    input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        margin: 0 8px 0 0;
+        vertical-align: middle;
+        accent-color: var(--pink);
+    }
+
+    .couleur {
+        color: var(--pink);
+        font-weight: 800;
+    }
+
+    .erreurs {
+        margin-bottom: 20px;
+        padding: 15px 18px;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--black);
+        background: #ffd9d9;
+        border: 2px solid var(--black);
+        border-radius: 12px;
+    }
+
+    form::after {
+        content: "";
+        display: table;
+        clear: both;
+    }
+
+    .bouton.primaire {
+        margin-top: 25px;
+        padding: 16px 25px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 900;
+        color: var(--black);
+        background: var(--yellow);
+        border: 2px solid var(--black);
+        box-shadow: 5px 5px 0 var(--black);
+        cursor: pointer;
+        transition: .2s;
+
+        &:hover {
+            transform: translate(3px, 3px);
+            box-shadow: none;
+        }
+    }
+}
