@@ -118,4 +118,37 @@ class TelethonUpdateUserTest extends TestCase
         $this->assertMatchesRegularExpression('/<option\s+value="e2"\s+selected/', $html);
         $this->assertDoesNotMatchRegularExpression('/<option\s+value="e1"\s+selected/', $html);
     }
+
+    public function test_un_admin_modifie_le_telephone(): void
+    {
+        $this->modifier($this->admin, ['prenom' => 'Victor', 'nom' => 'Pages', 'team_uid' => 'e1', 'num_tel' => '+33 7 11 22 33 44'])
+            ->assertRedirect(route('telethon.dashboard'));
+
+        $this->assertSame('0711223344', $this->participant->refresh()->num_tel);
+    }
+
+    public function test_un_numero_deja_pris_est_refuse(): void
+    {
+        User::factory()->create(['num_tel' => '0711223344']);
+
+        $this->modifier($this->admin, ['prenom' => 'Victor', 'nom' => 'Pages', 'team_uid' => 'e1', 'num_tel' => '07 11 22 33 44'])
+            ->assertSessionHasErrors('num_tel');
+    }
+
+    public function test_garder_son_propre_numero_est_accepte(): void
+    {
+        $this->participant->num_tel = '0711223344';
+        $this->participant->save();
+
+        $this->modifier($this->admin, ['prenom' => 'Victorien', 'nom' => 'Pages', 'team_uid' => 'e1', 'num_tel' => '0711223344'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('Victorien', $this->participant->refresh()->prenom);
+    }
+
+    public function test_la_page_affiche_le_champ_telephone(): void
+    {
+        $this->actingAs($this->admin)->get($this->pageModification())
+            ->assertSee('name="num_tel"', false);
+    }
 }

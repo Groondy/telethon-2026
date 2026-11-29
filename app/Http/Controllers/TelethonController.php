@@ -231,21 +231,22 @@ class TelethonController extends Controller
 
         $admin_telethon = $user2->organizerWithinEntities()->where("uid","telethon")->firstOrFail();
 
-       // Validation (équipe vide = aucune équipe)
-       $validated = $request->validate([
-           'prenom' => ['required', 'string', 'max:255'],
-           'nom' => ['required', 'string', 'max:255'],
-           'team_uid' => ['nullable', 'exists:teams,uid'],
-       ], [
-           'prenom.required' => 'le prénom est obligatoire.',
-           'nom.required' => 'le nom est obligatoire.',
-           '*.max' => 'un champ dépasse 255 caractères.',
-           'team_uid.exists' => "l'équipe choisie n'existe pas.",
-       ]);
+       if ($request->exists('num_tel')) {
+           $request->merge(['num_tel' => Telephone::normaliser($request->input('num_tel'))]);
+       }
+
+       // Validation (équipe vide = aucune équipe ; téléphone facultatif pour les anciens comptes, son propre numéro est accepté)
+       $validated = $request->validate(
+           InscriptionParticipant::regles($user, telephoneObligatoire: false) + ['team_uid' => ['nullable', 'exists:teams,uid']],
+           InscriptionParticipant::messages() + ['team_uid.exists' => "l'équipe choisie n'existe pas."]
+       );
 
        $user->prenom = $validated['prenom'];
        $user->nom = $validated['nom'];
        $user->team_uid = $validated['team_uid'] ?? null;
+       if (array_key_exists('num_tel', $validated)) {
+           $user->num_tel = $validated['num_tel'];
+       }
        $user->save();
 
        $retour = array_filter($request->only(['search', 'couleur_equipe', 'page']));

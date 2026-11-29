@@ -42,6 +42,12 @@
                     </label>
 
                     <label class="input_groupe">
+                        <p class="titre">Numéro de téléphone :</p>
+                        <input type="tel" name="num_tel" class="input" inputmode="tel" placeholder="06 12 34 56 78"
+                            value="{{ old('num_tel', \App\Support\Telephone::afficher($user->num_tel)) }}" />
+                    </label>
+
+                    <label class="input_groupe">
                         <p class="titre">Équipe :</p>
                         <select name="team_uid" class="input">
                             <option value="">Aucune équipe</option>
