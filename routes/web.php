@@ -70,6 +70,7 @@ Route::get('/inscription', [InscriptionController::class, 'formulaire'])->name('
 Route::post('/inscription', [InscriptionController::class, 'enregistrer'])->middleware('throttle:10,1');
 Route::get('/inscription/resultat', [InscriptionController::class, 'resultat'])->name('inscription.resultat');
 Route::get('/telethon/tele', [TelethonController::class,'tele']);
+Route::get('/telethon/tele/donnees', [TelethonController::class, 'teleDonnees'])->name('tele.donnees');
 
 
 Route::get('/', [TelethonController::class,'index'])->name('accueil');

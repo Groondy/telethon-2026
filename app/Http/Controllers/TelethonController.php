@@ -8,6 +8,7 @@ use App\Models\Item_ventes;
 use App\Models\points_telethon;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\AffichageTele;
 use App\Support\InscriptionParticipant;
 use App\Support\Telephone;
 use Illuminate\Http\Request;
@@ -153,6 +154,14 @@ class TelethonController extends Controller
         $goals_non_fait = Goal::where("somme",">",$somme)->orderBy("somme",'asc')->limit(3)->get();
 
         return view('telethon.tele',["teams"=>$teams,"players"=>$players,"somme"=>$somme,"goals_fait"=>$goals_fait,"goals_non_fait"=>$goals_non_fait]);
+    }
+
+    // Données de l'affichage télé, interrogées toutes les 5 s par l'écran
+    public function teleDonnees(Request $request)
+    {
+        abort_unless(AffichageTele::cleValide($request->query('cle')), 404);
+
+        return response()->json(AffichageTele::donnees())->header('Cache-Control', 'no-store');
     }
 
    public function don(Request $request, User $user)
