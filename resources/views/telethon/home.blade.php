@@ -149,10 +149,39 @@
                             @endforeach
 
                         </div>
-@auth
+
+
+                        <div class="teams-ranking" style="margin-top:60px">
+
+                            <div class="ranking-header">
+                                <h3>🏆 Classement individuel</h3>
+                                <span>ÉDITION 2026</span>
+                            </div>
+                            @foreach ($players as $index => $player)
+                                <div class="team-ranking {{ $index === 0 ? 'first' : '' }}">
+                                    <span class="rank-position">
+                                        {{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}
+                                    </span>
+
+                                    <div class="team-info">
+                                        <strong>{{ $player->prenom }} {{ $player->nom }}</strong>
+                                        <small>{{ $player?->team?->label ?? ""}}</small>
+                                    </div>
+
+                                    <span class="team-points">
+                                        {{ $player->points_telethon_sum_nb_points ?? 0 }}
+                                        <small>PTS</small>
+                                    </span>
+                                </div>
+                            @endforeach
+
+                        </div>
+                    <div class="leaderboard-container">
+
+
                         <!-- SCORE PERSONNEL -->
                         <div class="personal-score">
-
+@auth
                             <div class="personal-score-icon">⭐</div>
 
                             <span class="personal-tag">TON SCORE PERSONNEL</span>

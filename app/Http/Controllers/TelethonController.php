@@ -70,14 +70,17 @@ class TelethonController extends Controller
 
         $user = Auth::user();
 
-
+        $players = User::withSum('pointsTelethon', 'nb_points')
+            ->orderByDesc('points_telethon_sum_nb_points')->limit(5)
+            ->get();
         $teams = Team::withSum('pointsTelethon', 'nb_points')
             ->orderByRaw('COALESCE(points_telethon_sum_nb_points, 0) DESC')
             ->get();
 
         if(!$user){
-            return view('telethon.home',["teams"=>$teams]);
+            return view('telethon.home',["teams"=>$teams,"players"=>$players]);
         }
+
 
 
         $admin_telethon = false;
@@ -87,19 +90,19 @@ class TelethonController extends Controller
 
         $personalPoints = $user->pointsTelethon()->sum('nb_points');
 
+
+
         $personalRanking = User::withSum('pointsTelethon', 'nb_points')
             ->orderByDesc('points_telethon_sum_nb_points')
             ->get()
             ->search(fn ($u) => $u->uid === $user->uid);
 
         $personalRanking = $personalRanking !== false ? $personalRanking + 1 : '-';
-        return view('telethon.home',["teams"=>$teams,"user"=>$user,"personalPoints"=>$personalPoints,"personalRanking"=>$personalRanking,"admin_telethon"=>$admin_telethon]);
+        return view('telethon.home',["players"=>$players,"teams"=>$teams,"user"=>$user,"personalPoints"=>$personalPoints,"personalRanking"=>$personalRanking,"admin_telethon"=>$admin_telethon]);
     }
 
 
     public function tele(Request $request){
-
-
         $user2 = Auth::user();
 
         if(!$user2) abort(403);
@@ -152,9 +155,7 @@ class TelethonController extends Controller
        return back()
            ->with('success',"");
    }
-   public function addPoints(Request $request, User $user)
-   {
-
+   public function addPoints(Request $request, User $user){
         $user2 = Auth::user();
 
         if(!$user2) abort(403);
