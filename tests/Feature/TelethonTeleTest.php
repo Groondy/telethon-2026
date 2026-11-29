@@ -155,4 +155,44 @@ class TelethonTeleTest extends TestCase
         $this->assertSame([60, 50, 40, 30, 20], array_column($derniers, 'points'));
         $this->assertSame(['nom' => 'Victor P.', 'equipe' => 'Père Fouras', 'points' => 60], $derniers[0]);
     }
+
+    // ---------- Page ----------
+
+    public function test_page_404_sans_la_bonne_cle(): void
+    {
+        $this->get('/telethon/tele')->assertNotFound();
+        $this->get('/telethon/tele?cle=fausse')->assertNotFound();
+    }
+
+    public function test_page_sans_connexion_avec_donnees_et_url(): void
+    {
+        $this->participant('Victor', 'Pages', 'e3', 900);
+
+        $this->get('/telethon/tele?cle=cle-secrete')
+            ->assertOk()
+            ->assertSee('id="tele-donnees"', false)
+            ->assertSee('Victor P.')
+            ->assertSee(route('tele.donnees', ['cle' => 'cle-secrete']), false)
+            ->assertSee('EN DIRECT');
+    }
+
+    public function test_page_sans_objectif(): void // Review Focus 3
+    {
+        $this->get('/telethon/tele?cle=cle-secrete')->assertOk();
+    }
+
+    public function test_pas_d_injection_par_un_titre(): void // Review Focus 4
+    {
+        Goal::create(['title' => '</script><script>alert(1)</script>', 'somme' => 10]);
+
+        $this->get('/telethon/tele?cle=cle-secrete')
+            ->assertOk()
+            ->assertDontSee('<script>alert(1)', false);
+    }
+
+    public function test_le_dashboard_donne_le_lien_avec_la_cle(): void
+    {
+        $this->actingAs($this->creerAdmin())->get('/telethon/dashboard')
+            ->assertSee('/telethon/tele?cle=cle-secrete', false);
+    }
 }

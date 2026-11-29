@@ -135,28 +135,16 @@ class TelethonController extends Controller
     }
 
 
-    public function tele(Request $request){
-        $user2 = Auth::user();
+    // Écran projeté en soirée : adresse secrète, sans connexion
+    public function tele(Request $request)
+    {
+        $cle = $request->query('cle');
+        abort_unless(AffichageTele::cleValide($cle), 404);
 
-        if(!$user2) abort(403);
-
-        $admin_telethon = $user2->organizerWithinEntities()->where("uid","telethon")->firstOrFail();
-
-        $teams = Team::withSum('pointsTelethon', 'nb_points')
-            ->orderByRaw('COALESCE(points_telethon_sum_nb_points, 0) DESC')
-            ->get();
-
-        $players = User::participants()->withSum('pointsTelethon', 'nb_points')
-            ->orderByDesc('points_telethon_sum_nb_points')
-            ->get();
-
-
-        $somme = round(points_telethon::sum('nb_points')/100, 2);
-
-        $goals_fait = Goal::where("somme","<=",$somme)->orderBy("somme",'desc')->limit(3)->get();
-        $goals_non_fait = Goal::where("somme",">",$somme)->orderBy("somme",'asc')->limit(3)->get();
-
-        return view('telethon.tele',["teams"=>$teams,"players"=>$players,"somme"=>$somme,"goals_fait"=>$goals_fait,"goals_non_fait"=>$goals_non_fait]);
+        return view('telethon.tele', [
+            'donnees' => AffichageTele::donnees(),
+            'urlDonnees' => route('tele.donnees', ['cle' => $cle]),
+        ]);
     }
 
     // Données de l'affichage télé, interrogées toutes les 5 s par l'écran

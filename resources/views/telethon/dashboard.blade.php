@@ -21,9 +21,13 @@
                 Accueil
             </a>
 
-            <a href="/telethon/tele" class="btn btn-primary">
-                Affichage Télé
-            </a>
+            @if(config('telethon.tele_cle'))
+                <a href="{{ url('/telethon/tele') }}?cle={{ urlencode(config('telethon.tele_cle')) }}" class="btn btn-primary" target="_blank">
+                    Affichage Télé
+                </a>
+            @else
+                <span class="btn btn-secondary" title="Renseigner TELETHON_TELE_CLE dans .env">Affichage Télé (clé non configurée)</span>
+            @endif
 
         </div>
 

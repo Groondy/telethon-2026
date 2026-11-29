@@ -6,6 +6,8 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/css/telethon_admin.scss',
+                'resources/css/telethon_tele.scss',
+                'resources/js/telethon_tele.js',
                 'resources/js/app.js',
             ],
             refresh: true,
