@@ -149,9 +149,10 @@ class TelethonRechercheClassementTest extends TestCase
         $this->participant('Sans', 'Equipe', 5, ['team_uid' => null]);
         $html = $this->get('/')->assertOk()->getContent();
 
-        // Classement individuel : la ligne de Victor est teintée en rose Nabilla, celle sans équipe ne l'est pas
-        $this->assertMatchesRegularExpression('/class="team-ranking[^"]*"\s*style="--couleur-equipe: #ef6bbf">\s*<span class="rank-position">01<\/span>\s*<div class="team-info">\s*<strong>Victor/', $html);
-        $this->assertMatchesRegularExpression('/<div class="team-ranking[^"]*"\s*>\s*<span class="rank-position">02<\/span>\s*<div class="team-info">\s*<strong>Sans/', $html);
+        // Classement individuel : la ligne de Victor prend le rose Nabilla et sa pastille d'équipe,
+        // celle sans équipe n'a ni couleur ni pastille
+        $this->assertMatchesRegularExpression('/class="team-ranking[^"]*"\s*style="--couleur-equipe: #ef6bbf">\s*<span class="rank-position">01<\/span>\s*<div class="team-info">\s*<strong>Victor Pages<\/strong>\s*<span class="team-pill">Nabilla<\/span>/', $html);
+        $this->assertMatchesRegularExpression('/<div class="team-ranking[^"]*"\s*>\s*<span class="rank-position">02<\/span>\s*<div class="team-info">\s*<strong>Sans Equipe<\/strong>\s*<\/div>/', $html);
 
         // Classement des équipes : même code couleur
         $this->assertMatchesRegularExpression('/style="--couleur-equipe: #3333aa">\s*<span class="rank-position">\s*\d+\s*<\/span>\s*<img src="\/images\/telethon\/logo_e4.png"/', $html);

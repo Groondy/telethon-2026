@@ -128,7 +128,6 @@
 
                             <div class="team-info">
                                 <strong>{{ $team->label }}</strong>
-                                <small>Équipe</small>
                             </div>
                             {{-- Désactivé : les participants ne se connectent pas (pas de « mon équipe »)
                             @auth
@@ -167,7 +166,9 @@
                                 <span class="rank-position">{{ str_pad($player->rang, 2, '0', STR_PAD_LEFT) }}</span>
                                 <div class="team-info">
                                     <strong>{{ $player->prenom }} {{ $player->nom }}</strong>
-                                    <small>{{ $player?->team?->label ?? ""}}</small>
+                                    @if ($player->team)
+                                    <span class="team-pill">{{ $player->team->label }}</span>
+                                    @endif
                                 </div>
 
                                 <span class="team-points">

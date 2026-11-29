@@ -743,13 +743,14 @@ footer {
     align-items: stretch;
 }
 
-// CLASSEMENT
+// CLASSEMENT (style néo-brutal : bordures noires et ombres décalées, comme les cartes du programme)
 
 .teams-ranking {
     background: white;
-    border-radius: 25px;
+    border: 3px solid var(--black);
+    border-radius: 5px;
+    box-shadow: 7px 7px 0 var(--black);
     padding: 30px;
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.05);
 }
 
 .ranking-header {
@@ -761,99 +762,135 @@ footer {
     h3 {
         font-size: 22px;
         font-weight: 900;
-        color: #252525;
+        color: var(--black);
     }
 
     > span {
         font-size: 11px;
         font-weight: 900;
-        color: #ff784e;
-        background: #fff0e8;
-        padding: 8px 12px;
-        border-radius: 20px;
+        color: var(--black);
+        background: var(--yellow);
+        border: 2px solid var(--black);
+        padding: 6px 10px;
     }
 }
 
+// Ligne : bloc du rang à la couleur de l'équipe (--couleur-equipe), puis nom et points
 .team-ranking {
     display: flex;
-    align-items: center;
-    gap: 15px;
-    padding: 18px 15px;
-    margin-bottom: 12px;
-    background: #f8f8f8;
-    border-radius: 16px;
-    transition: 0.25s;
+    align-items: stretch;
+    margin-bottom: 14px;
+    background: white;
+    border: 3px solid var(--black);
+    border-radius: 5px;
+    box-shadow: 5px 5px 0 var(--black);
+    overflow: hidden;
+    transition: 0.2s;
 
     &:hover {
-        transform: translateX(5px);
-        background: #f0fafa;
+        transform: translate(2px, 2px);
+        box-shadow: 3px 3px 0 var(--black);
     }
 
     > img {
-        width: 100px;
-        height: 100px;
+        width: 80px;
+        height: 80px;
         object-fit: contain;
+        align-self: center;
+        margin-left: 12px;
     }
 }
 
 .rank-position {
-    font-size: 19px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 60px;
+    flex-shrink: 0;
+    font-size: 20px;
     font-weight: 900;
-    color: #aaa;
-    min-width: 25px;
+    color: white;
+    background: var(--couleur-equipe, var(--black));
+    border-right: 3px solid var(--black);
 }
 
 .team-info {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px 15px;
+    min-width: 0;
 
     strong {
         font-size: 16px;
         font-weight: 900;
-        color: #252525;
+        color: var(--black);
     }
+}
 
-    small {
-        font-size: 11px;
-        color: #999;
+// Nom de l'équipe : pastille bordée de noir avec un point de couleur (le texte reste noir, donc lisible)
+.team-pill {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 9px 2px 6px;
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--black);
+    background: white;
+    border: 2px solid var(--black);
+    border-radius: 20px;
+
+    &::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--couleur-equipe);
+        border: 1.5px solid var(--black);
     }
 }
 
 .team-points {
-    font-size: 19px;
+    align-self: center;
+    padding: 0 18px 0 10px;
+    font-size: 20px;
     font-weight: 900;
-    color: #252525;
+    color: var(--black);
     white-space: nowrap;
 
     small {
         font-size: 10px;
-        color: #999;
+        color: #555;
     }
 }
 
 // RECHERCHE ET PAGES DU CLASSEMENT INDIVIDUEL
 
 .ranking-search {
-    margin-bottom: 20px;
+    margin-bottom: 22px;
 
     input {
         width: 100%;
-        padding: 14px 18px;
+        padding: 13px 16px;
         font: inherit;
         font-size: 15px;
         font-weight: 600;
-        color: #252525;
-        background: #f8f8f8;
-        border: 2px solid transparent;
-        border-radius: 16px;
+        color: var(--black);
+        background: white;
+        border: 3px solid var(--black);
+        border-radius: 5px;
+        box-shadow: 4px 4px 0 var(--black);
         outline: none;
-        transition: 0.25s;
+        transition: 0.2s;
 
         &:focus {
-            background: white;
-            border-color: #13b4bc;
+            box-shadow: 4px 4px 0 var(--turquoise);
         }
     }
 }
@@ -861,19 +898,19 @@ footer {
 .ranking-empty {
     padding: 18px 15px;
     text-align: center;
-    color: #999;
-    font-weight: 600;
+    color: #777;
+    font-weight: 700;
 }
 
 .ranking-pages {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 18px;
-    margin-top: 20px;
+    gap: 16px;
+    margin-top: 22px;
     font-size: 13px;
     font-weight: 800;
-    color: #999;
+    color: var(--black);
 }
 
 .ranking-arrow {
@@ -882,44 +919,34 @@ footer {
     align-items: center;
     width: 40px;
     height: 40px;
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 900;
     line-height: 1;
-    color: #ff784e;
-    background: #fff0e8;
-    border-radius: 50%;
+    color: var(--black);
+    background: var(--yellow);
+    border: 3px solid var(--black);
+    box-shadow: 3px 3px 0 var(--black);
     text-decoration: none;
-    transition: 0.25s;
+    transition: 0.2s;
 
     &:hover {
-        color: white;
-        background: #ff784e;
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0 var(--black);
     }
 
     &.disabled {
-        color: #ccc;
-        background: #f3f3f3;
+        color: #bbb;
+        background: #eee;
+        border-color: #ccc;
+        box-shadow: none;
+        transform: none;
     }
 }
 
-// PREMIÈRE PLACE
+// PREMIÈRE PLACE : ligne jaune
 
 .team-ranking.first {
-    background: #fff8df;
-
-    .rank-position {
-        color: #e6a900;
-    }
-}
-
-// COULEUR D'ÉQUIPE (fond teinté, couleur du logo passée en --couleur-equipe)
-
-.team-ranking[style*="--couleur-equipe"] {
-    background: color-mix(in srgb, var(--couleur-equipe) 50%, white);
-
-    &:hover {
-        background: color-mix(in srgb, var(--couleur-equipe) 75%, white);
-    }
+    background: var(--yellow);
 }
 
 // MON ÉQUIPE
@@ -1047,14 +1074,23 @@ footer {
         padding: 18px 12px;
     }
 
-    .team-ranking {
-        gap: 9px;
-        padding: 14px 8px;
+    .team-ranking > img {
+        width: 40px;
+        height: 40px;
+        margin-left: 8px;
+    }
 
-        > img {
-            width: 35px;
-            height: 35px;
-        }
+    .rank-position {
+        width: 42px;
+        font-size: 16px;
+    }
+
+    .team-info {
+        padding: 10px;
+    }
+
+    .team-points {
+        padding: 0 10px 0 4px;
     }
 
     .team-info strong {
