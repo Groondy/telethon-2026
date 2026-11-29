@@ -103,7 +103,11 @@ html, body {
     font-size: u(1.9); font-weight: 900;
 }
 .tele-equipe.premier .tele-equipe-rang { background: var(--yellow); }
-.tele-equipe-nom { width: u(13); font-size: u(1.7); font-weight: 900; text-transform: uppercase; }
+.tele-equipe-nom {
+    width: u(16);
+    font-size: u(1.7); font-weight: 900; text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .tele-equipe-piste { flex: 1; height: u(3.4); position: relative; }
 .tele-equipe-barre {
     position: absolute; top: 0; bottom: 0; left: 0;

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
     formaterNombre, formaterEuros, progression, largeurBarre,
-    objectifsFranchis, leaderUid, messagesFlash,
+    objectifsFranchis, leaderUid, messagesFlash, texteFlash, couleurTexte,
 } from '../../resources/js/telethon_tele/logique.mjs';
 
 const E = ' '; // espace fine insécable (séparateur de milliers)
@@ -86,4 +86,20 @@ test('messages : changement de leader et objectifs tous atteints', () => {
 
 test('messages : premier chargement = conserve la tête', () => {
     assert.ok(messagesFlash(donnees(), null).includes('Père Fouras conserve la tête'));
+});
+
+test('bandeau : « passe en tête » comparé au dernier texte affiché, pas au dernier appel', () => {
+    // Etchebest menait au dernier passage affiché ; Père Fouras passe devant, puis plusieurs mises à jour
+    // arrivent avant la fin du passage : le texte suivant doit quand même annoncer le changement.
+    const affiche = texteFlash(donnees(), 'e1');
+    assert.ok(affiche.texte.includes('Père Fouras passe en tête !'));
+    assert.equal(affiche.leader, 'e3');
+    assert.ok(texteFlash(donnees(), affiche.leader).texte.includes('Père Fouras conserve la tête'));
+});
+
+test('couleur du texte lisible sur la couleur d\'une équipe', () => {
+    assert.equal(couleurTexte('#3333aa'), '#ffffff'); // Lepers : bleu foncé
+    assert.equal(couleurTexte('#70c247'), '#101010'); // Père Fouras : vert clair
+    assert.equal(couleurTexte('#ff815a'), '#101010');
+    assert.equal(couleurTexte('pas une couleur'), '#101010');
 });

@@ -2,7 +2,7 @@
 // sans recharger la page. Tout texte venant de la base passe par textContent.
 import {
     formaterNombre, formaterEuros, progression, largeurBarre,
-    objectifsFranchis, leaderUid, messagesFlash,
+    objectifsFranchis, texteFlash, couleurTexte,
 } from './telethon_tele/logique.mjs';
 
 const INTERVALLE = 5000;
@@ -76,6 +76,7 @@ function afficherEquipes(equipes) {
         ligne.querySelector('.tele-equipe-nom').textContent = equipe.label + (premier ? ' 👑' : '');
         const barre = ligne.querySelector('.tele-equipe-barre');
         barre.style.background = equipe.couleur;
+        barre.style.color = couleurTexte(equipe.couleur);
         barre.style.width = largeurBarre(equipe.points, max) + '%';
         animerNombre(barre.querySelector('.tele-equipe-points'), equipe.points, formaterNombre);
         return ligne;
@@ -97,6 +98,7 @@ function afficherTop10(joueurs) {
         const rang = ligne.querySelector('.tele-joueur-rang');
         rang.textContent = index + 1;
         rang.style.background = joueur.couleur;
+        rang.style.color = couleurTexte(joueur.couleur);
         ligne.querySelector('.tele-joueur-nom').textContent = joueur.nom;
         animerNombre(ligne.querySelector('.tele-joueur-points'), joueur.points, formaterNombre);
         return ligne;
@@ -131,18 +133,19 @@ function afficherArgent(donnees) {
 // ---------- Bandeau FLASH : le texte ne change qu'à la fin d'un passage ----------
 
 const flash = $('flash-texte');
-let textePrevu = '';
-function regleVitesse() {
+let dernieresDonnees = null;
+let leaderAffiche = null; // leader au passage précédent : « passe en tête » reste visible un passage entier
+
+function passageFlash() {
+    const { texte, leader } = texteFlash(dernieresDonnees, leaderAffiche);
+    leaderAffiche = leader;
+    flash.textContent = texte;
     const distance = flash.scrollWidth; // padding-left 100 % + texte
     flash.style.setProperty('--duree', Math.max(10, distance / VITESSE_FLASH) + 's');
+    // Changer la durée d'une animation en cours la ferait sauter : on la relance depuis le bord droit
+    flash.style.animation = 'none'; void flash.offsetWidth; flash.style.animation = '';
 }
-function prevoirFlash(messages) {
-    textePrevu = messages.join('   ★   ');
-    if (!flash.textContent) { flash.textContent = textePrevu; regleVitesse(); }
-}
-flash.addEventListener('animationiteration', () => {
-    if (flash.textContent !== textePrevu) { flash.textContent = textePrevu; regleVitesse(); }
-});
+flash.addEventListener('animationiteration', passageFlash);
 
 // ---------- Annonce plein écran ----------
 
@@ -174,15 +177,14 @@ setInterval(horloge, 10000);
 // ---------- Boucle ----------
 
 let etat = JSON.parse($('tele-donnees').textContent);
-let leader = null;
 
 function appliquer(donnees, ancien) {
     afficherEquipes(donnees.equipes);
     afficherTop10(donnees.top10);
     afficherObjectifs(donnees);
     afficherArgent(donnees);
-    prevoirFlash(messagesFlash(donnees, leader));
-    leader = leaderUid(donnees);
+    dernieresDonnees = donnees;
+    if (!flash.textContent) passageFlash();
     annoncer(objectifsFranchis(ancien, donnees));
 }
 
