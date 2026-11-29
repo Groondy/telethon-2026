@@ -83,6 +83,23 @@ class TelethonAccueilTest extends TestCase
             ->assertSee('style="width: 50%"', false); // à mi-chemin entre 100 € et 200 €
     }
 
+    public function test_bandeau_flash_et_barres_des_equipes(): void
+    {
+        $lea = User::factory()->create(['prenom' => 'Léa', 'nom' => 'Roux', 'team_uid' => 'e3']);
+        DB::table('points_telethon')->insert([
+            ['uid' => (string) Str::uuid(), 'user_uid' => User::where('prenom', 'Victor')->value('uid'), 'nb_points' => 20000, 'justificatif' => ''],
+            ['uid' => (string) Str::uuid(), 'user_uid' => $lea->uid, 'nb_points' => 10000, 'justificatif' => ''],
+        ]);
+        Goal::create(['title' => 'Course en pyjama', 'somme' => 500]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSeeText('300 € DÉJÀ COLLECTÉS POUR LA RECHERCHE')
+            ->assertSeeText('PLUS QUE 200 € AVANT : COURSE EN PYJAMA')
+            // Barres proportionnelles à l'équipe en tête, dans l'ordre du classement
+            ->assertSeeInOrder(['Nabilla', 'style="width: 100%"', 'Père Fouras', 'style="width: 50%"'], false);
+    }
+
     public function test_sans_objectif_la_section_est_masquee(): void
     {
         $this->get('/')->assertOk()->assertDontSee('id="objectifs"', false)->assertDontSee('href="#objectifs"', false);

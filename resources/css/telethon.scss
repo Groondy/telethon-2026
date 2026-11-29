@@ -268,19 +268,77 @@ nav a:hover {
 
 /* BANDEAU */
 
-.marquee {
-    background: var(--yellow);
+// Bandeau FLASH de l'écran télé : noir et jaune, étiquette rose, texte qui défile
+.flash {
+    display: flex;
+    align-items: stretch;
+    background: var(--black);
+    color: var(--yellow);
     border-bottom: 3px solid var(--black);
-    padding: 19px 0;
+}
+
+.flash-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 20px;
+    background: var(--pink);
+    color: white;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    border-right: 3px solid var(--black);
+    z-index: 1;
+
+    i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: white;
+        animation: flash-clignote 1s infinite;
+    }
+}
+
+.flash-fenetre {
+    flex: 1;
     overflow: hidden;
 }
 
-.marquee-content {
-    white-space: nowrap;
-    font-size: 15px;
-    font-weight: 900;
-    letter-spacing: 3px;
-    word-spacing: 15px;
+// Deux copies du texte côte à côte : décaler de la moitié ramène exactement au départ
+.flash-piste {
+    display: flex;
+    width: max-content;
+    animation: flash-defile var(--duree, 30s) linear infinite;
+
+    span {
+        padding: 18px 0;
+        white-space: pre;
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+}
+
+@keyframes flash-defile { to { transform: translateX(-50%); } }
+@keyframes flash-clignote { 50% { opacity: 0.2; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .flash-piste,
+    .flash-label i {
+        animation: none;
+    }
+}
+
+@media (max-width: 550px) {
+    .flash-label {
+        padding: 0 12px;
+        font-size: 12px;
+    }
+
+    .flash-piste span {
+        padding: 13px 0;
+        font-size: 12px;
+    }
 }
 
 // OBJECTIFS DE DONS (même style néo-brutal que le classement)
@@ -1118,6 +1176,36 @@ footer {
     }
 }
 
+// Barre des points de l'équipe (pleine pour l'équipe en tête), à sa couleur
+.team-bar {
+    height: 16px;
+    background: var(--cream);
+    border: 2px solid var(--black);
+    border-radius: 3px;
+    overflow: hidden;
+
+    div {
+        height: 100%;
+        background: var(--couleur-equipe, var(--black));
+        border-right: 2px solid var(--black);
+        transform-origin: left;
+        animation: team-bar-remplit 1s ease-out;
+    }
+}
+
+// Une barre vide n'affiche pas son bord droit
+.team-bar div[style="width: 0%"] {
+    border-right: 0;
+}
+
+@keyframes team-bar-remplit { from { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .team-bar div {
+        animation: none;
+    }
+}
+
 // Nom de l'équipe : pastille bordée de noir avec un point de couleur (le texte reste noir, donc lisible)
 .team-pill {
     align-self: flex-start;
@@ -1147,6 +1235,8 @@ footer {
 .team-points {
     align-self: center;
     padding: 0 18px 0 10px;
+    min-width: 120px; // colonne fixe : les barres des équipes gardent la même longueur
+    text-align: right;
     font-size: 20px;
     font-weight: 900;
     color: var(--black);
@@ -1379,6 +1469,7 @@ footer {
 
     .team-points {
         padding: 0 10px 0 4px;
+        min-width: 78px;
     }
 
     .team-info strong {

@@ -86,23 +86,37 @@
             </section>
 
 
-            <!-- BANDEAU -->
-            <div class="marquee">
-                <div class="marquee-content">
-                    ★ ENSEMBLE POUR LA RECHERCHE ★
-                    FAISONS LA DIFFÉRENCE ★
-                    CHAQUE GESTE COMPTE ★
-                    ENSEMBLE POUR LA RECHERCHE ★
-                    FAISONS LA DIFFÉRENCE ★
+            @php
+                // 1234.5 → « 1 234,50 € », 150 → « 150 € »
+                $euros = fn ($montant) => number_format($montant, fmod($montant, 1) == 0 ? 0 : 2, ',', ' ') . ' €';
+
+                // Bandeau FLASH, comme sur l'écran télé : vrais chiffres puis slogans
+                $leader = $teams->first();
+                $flash = array_filter([
+                    $euros($totalEuros) . ' déjà collectés pour la recherche',
+                    $leader && $leader->points_telethon_sum_nb_points > 0
+                        ? $leader->label . ' en tête avec ' . $leader->points_telethon_sum_nb_points . ' pts' : null,
+                    $prochainObjectif
+                        ? 'Plus que ' . $euros($prochainObjectif->somme - $totalEuros) . ' avant : ' . $prochainObjectif->title : null,
+                    'Ensemble pour la recherche',
+                    'Chaque geste compte',
+                ]);
+                $flash = mb_strtoupper(implode('   ★   ', $flash)) . '   ★   ';
+            @endphp
+
+            <!-- BANDEAU FLASH (texte en double pour une boucle sans à-coup) -->
+            <div class="flash">
+                <span class="flash-label"><i></i>FLASH</span>
+                <div class="flash-fenetre">
+                    <div class="flash-piste" style="--duree: {{ max(20, round(mb_strlen($flash) / 5)) }}s">
+                        <span>{{ $flash }}</span>
+                        <span aria-hidden="true">{{ $flash }}</span>
+                    </div>
                 </div>
             </div>
 
             <!-- OBJECTIFS DE DONS -->
             @if ($goals->isNotEmpty())
-            @php
-                // 1234.5 → « 1 234,50 € », 150 → « 150 € »
-                $euros = fn ($montant) => number_format($montant, fmod($montant, 1) == 0 ? 0 : 2, ',', ' ') . ' €';
-            @endphp
             <section class="goals" id="objectifs">
 
                 <div class="section-title">
@@ -186,6 +200,7 @@
                             <h3>🏆 Classement des équipes</h3>
                             <span>ÉDITION 2026</span>
                         </div>
+                        @php $maxPoints = $teams->max('points_telethon_sum_nb_points') ?? 0; @endphp
                         @foreach ($teams as $index => $team)
                         <div class="team-ranking {{ $index === 0 ? 'first' : '' }}" @if ($team->couleur) style="--couleur-equipe: {{ $team->couleur }}"@endif>
                             <span class="rank-position">
@@ -197,6 +212,10 @@
 
                             <div class="team-info">
                                 <strong>{{ $team->label }}</strong>
+                                {{-- Barre proportionnelle à l'équipe en tête, comme sur l'écran télé --}}
+                                <div class="team-bar" aria-hidden="true">
+                                    <div style="width: {{ $maxPoints > 0 ? round(100 * ($team->points_telethon_sum_nb_points ?? 0) / $maxPoints, 1) : 0 }}%"></div>
+                                </div>
                             </div>
                             {{-- Désactivé : les participants ne se connectent pas (pas de « mon équipe »)
                             @auth
