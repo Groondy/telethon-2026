@@ -300,7 +300,7 @@
         </div>
 
 
-            <div class="section-content">
+            {{--<div class="section-content">
                 <h2>Donnation :</h2>
                 <form method="POST" action="/telethon/don">
                     @csrf
@@ -315,7 +315,7 @@
                         </div>
                     </div>
                 </form>
-            </div>
+            </div>--}}
     </div>
 
 

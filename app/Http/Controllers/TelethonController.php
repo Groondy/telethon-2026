@@ -117,12 +117,9 @@ class TelethonController extends Controller
             ->orderByDesc('points_telethon_sum_nb_points')
             ->get();
 
-        $somme = Donation::first();
-        if($somme){
-            $somme=$somme->amount;
-        }else{
-            $somme=0;
-        }
+
+        $somme = round(points_telethon::sum('nb_points')/100, 2);
+
         $goals_fait = Goal::where("somme","<=",$somme)->orderBy("somme",'desc')->limit(3)->get();
         $goals_non_fait = Goal::where("somme",">",$somme)->orderBy("somme",'asc')->limit(3)->get();
 
