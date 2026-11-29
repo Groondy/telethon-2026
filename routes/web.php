@@ -86,8 +86,10 @@ Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'loginPage')->name('login');
     Route::get('/connexion', 'loginPage');
     Route::post('/login', 'login');
-    Route::get('/register', 'registerPage');
-    Route::post('/register', 'register')->name('register');
+    // HypAIR désactivé pour le Téléthon : les participants s'inscrivent sans compte sur /inscription,
+    // les admins sont créés avec `php artisan telethon:admin`
+    // Route::get('/register', 'registerPage');
+    // Route::post('/register', 'register')->name('register');
     Route::get('/deconnexion', 'deconnexion');
 });
 

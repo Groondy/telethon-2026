@@ -65,13 +65,6 @@
 
             </form>
 
-            <p style="margin-top: 4rem;">
-                Vous n'avez pas encore de compte ?
-                <a href="{{ route('register') }}" class="couleur">
-                    Créer un compte
-                </a>
-            </p>
-
         </section>
     </main>
 
