@@ -13,6 +13,7 @@ use App\Support\InscriptionParticipant;
 use App\Support\Telephone;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -93,7 +94,29 @@ class TelethonController extends Controller
 
         $recherche = (string) $request->input('recherche', '');
 
-        return view('telethon.home', compact('teams', 'players', 'admin_telethon', 'recherche'));
+        // Objectifs de dons : même total que l'écran télé ; barre du dernier objectif atteint (ou 0) au prochain
+        $goals = Goal::orderBy('somme')->orderBy('id')->get();
+        $totalEuros = AffichageTele::totalEuros();
+        $prochainObjectif = $goals->first(fn (Goal $goal) => $goal->somme > $totalEuros);
+        $depuis = (int) ($goals->filter(fn (Goal $goal) => $goal->somme <= $totalEuros)->last()?->somme ?? 0);
+        $progression = $prochainObjectif
+            ? (int) floor(100 * ($totalEuros - $depuis) / ($prochainObjectif->somme - $depuis))
+            : 100;
+
+        // Programme de la semaine : chaque jour est passé, en cours ou à venir (heure de Paris)
+        $aujourdhui = now('Europe/Paris')->toDateString();
+        $programme = collect(config('telethon.programme', []))
+            ->map(fn ($activites, $date) => [
+                'date' => Carbon::parse($date)->locale('fr'),
+                'activites' => $activites,
+                'etat' => $date < $aujourdhui ? 'passe' : ($date === $aujourdhui ? 'aujourdhui' : ''),
+            ])
+            ->values();
+
+        return view('telethon.home', compact(
+            'teams', 'players', 'admin_telethon', 'recherche',
+            'goals', 'totalEuros', 'prochainObjectif', 'progression', 'programme'
+        ));
     }
 
     /**

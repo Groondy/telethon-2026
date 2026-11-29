@@ -23,6 +23,9 @@
 
                 <nav>
                     <a href="#accueil">Accueil</a>
+                    @if ($goals->isNotEmpty())
+                    <a href="#objectifs">Objectifs</a>
+                    @endif
                     <a href="#evenements">Les événements</a>
                     <a href="#classement">Notre mission</a>
                     @if ($admin_telethon ?? "")
@@ -93,6 +96,71 @@
                     FAISONS LA DIFFÉRENCE ★
                 </div>
             </div>
+
+            <!-- OBJECTIFS DE DONS -->
+            @if ($goals->isNotEmpty())
+            @php
+                // 1234.5 → « 1 234,50 € », 150 → « 150 € »
+                $euros = fn ($montant) => number_format($montant, fmod($montant, 1) == 0 ? 0 : 2, ',', ' ') . ' €';
+            @endphp
+            <section class="goals" id="objectifs">
+
+                <div class="section-title">
+                    <span class="section-tag">💰 NOS OBJECTIFS</span>
+                    <h2>
+                        CHAQUE POINT, <span>C'EST UN DON !</span>
+                    </h2>
+                    <p>
+                        Les points gagnés par les participants financent la recherche.
+                        Atteignons ensemble tous nos objectifs !
+                    </p>
+                </div>
+
+                <div class="goals-container">
+
+                    <div class="goals-total">
+                        <span class="goals-label">Déjà collecté</span>
+                        <strong class="goals-amount">{{ $euros($totalEuros) }}</strong>
+
+                        <div class="goals-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $progression }}">
+                            <div class="goals-bar-fill" style="width: {{ $progression }}%"></div>
+                        </div>
+
+                        <p class="goals-next">
+                            @if ($prochainObjectif)
+                            Plus que <strong>{{ $euros($prochainObjectif->somme - $totalEuros) }}</strong> avant : {{ $prochainObjectif->title }}
+                            @else
+                            🎉 Tous les objectifs sont atteints !
+                            @endif
+                        </p>
+                    </div>
+
+                    <div class="goals-side">
+                    <ol class="goals-list" id="goals-list">
+                        @foreach ($goals as $goal)
+                        <li class="goal-item{{ $goal->somme <= $totalEuros ? ' reached' : '' }}">
+                            <span class="goal-check" aria-hidden="true">{{ $goal->somme <= $totalEuros ? '✓' : '' }}</span>
+                            <span class="goal-title">{{ $goal->title }}</span>
+                            <span class="goal-sum">{{ $euros($goal->somme) }}</span>
+                            @if ($goal->somme <= $totalEuros)
+                            <span class="visually-hidden">(atteint)</span>
+                            @endif
+                        </li>
+                        @endforeach
+                    </ol>
+
+                    {{-- Flèches ajoutées par le script en bas de page (sans JS : liste complète) --}}
+                    <nav class="ranking-pages goals-pages" id="goals-pages" aria-label="Pages des objectifs" hidden>
+                        <button type="button" class="ranking-arrow" data-sens="-1" aria-label="Objectifs précédents">‹</button>
+                        <span></span>
+                        <button type="button" class="ranking-arrow" data-sens="1" aria-label="Objectifs suivants">›</button>
+                    </nav>
+                    </div>
+
+                </div>
+
+            </section>
+            @endif
 
             <!-- HERO -->
 
@@ -244,82 +312,37 @@
     --}}
 
 
-    <!-- EVENEMENTS -->
+    <!-- PROGRAMME DE LA SEMAINE (contenu dans config/telethon.php) -->
     <section class="events" id="evenements">
 
         <div class="section-title">
             <span class="section-tag">✦ LE PROGRAMME ✦</span>
             <h2>
-                DU FUN,<br>
-                DU FUN ET <span>ENCORE DU FUN !</span>
+                7 JOURS, <span>7 FOIS PLUS DE FUN !</span>
             </h2>
             <p>
-                Prépare-toi ! Le comité Téléthon t'a concocté
-                un programme plein de surprises.
+                Du jeudi 3 au mercredi 9 décembre, chaque jour son défi.
             </p>
         </div>
 
-        <div class="event-grid">
-
-            <article class="event-card turquoise">
-                <div class="event-icon">🎯</div>
-                <span class="event-number">01</span>
-                <h3>Défis & challenges</h3>
-                <p>
-                    Question pour un champion, Burger quizz et les énigmes et défie du fort.
-                </p>
+        <div class="semaine" id="semaine">
+            @foreach ($programme as $index => $jour)
+            <article class="jour {{ $jour['etat'] }} c{{ $index % 5 + 1 }}">
+                <div class="jour-tete">
+                    <small>{{ ucfirst($jour['date']->isoFormat('dddd')) }}</small>
+                    <strong>{{ $jour['date']->format('d') }}</strong>
+                    <span>{{ mb_strtoupper($jour['date']->isoFormat('MMM')) }}</span>
+                </div>
+                <div class="jour-corps">
+                    @if ($jour['etat'] === 'aujourdhui')
+                    <span class="jour-badge">AUJOURD'HUI</span>
+                    @endif
+                    @foreach ($jour['activites'] as [$heure, $titre])
+                    <div class="activite"><em>{{ $heure }}</em>{{ $titre }}</div>
+                    @endforeach
+                </div>
             </article>
-
-            <article class="event-card yellow">
-                <div class="event-icon">🎮</div>
-                <span class="event-number">02</span>
-                <h3>Jeux & animations</h3>
-                <p>
-                    Viens t'amuser et partager un moment
-                    convivial devant un dessin animé et une partie de jeux vidéo.
-                </p>
-            </article>
-
-            <article class="event-card orange">
-                <div class="event-icon">🏆</div>
-                <span class="event-number">03</span>
-                <h3>Compétitions</h3>
-                <p>
-                    Défends tes couleurs et tente
-                    de décrocher la victoire !
-                </p>
-            </article>
-
-            <article class="event-card green">
-                <div class="event-icon">🎨</div>
-                <span class="event-number">04</span>
-                <h3>Ateliers créatifs</h3>
-                <p>
-                    Exprime ta créativité à travers
-                    des activités originales.
-                </p>
-            </article>
-
-            <article class="event-card pink">
-                <div class="event-icon">🎤</div>
-                <span class="event-number">05</span>
-                <h3>Animations surprises</h3>
-                <p>
-                    Des moments inattendus pour
-                    mettre de l'ambiance !
-                </p>
-            </article>
-
-            <article class="event-card turquoise">
-                <div class="event-icon">❤️</div>
-                <span class="event-number">06</span>
-                <h3>Solidarité</h3>
-                <p>
-                    Chaque participation contribue
-                    à soutenir la recherche.
-                </p>
-            </article>
-
+            @endforeach
         </div>
 
     </section>
@@ -350,6 +373,52 @@
     </div>
 
     <script>
+        // Programme sur mobile (défilement horizontal) : ouvrir sur la carte du jour
+        (function() {
+            const semaine = document.getElementById('semaine');
+            const jour = semaine && semaine.querySelector('.aujourdhui');
+            if (jour && semaine.scrollWidth > semaine.clientWidth) {
+                semaine.scrollLeft = jour.offsetLeft - semaine.offsetLeft - 4;
+            }
+        })();
+
+        // Objectifs de dons : 5 par page avec flèches, en ouvrant sur la page du prochain objectif
+        (function() {
+            const liste = document.getElementById('goals-list');
+            const nav = document.getElementById('goals-pages');
+            if (!liste || !nav) return;
+
+            const objectifs = Array.from(liste.children);
+            const parPage = 5;
+            const nbPages = Math.ceil(objectifs.length / parPage);
+            if (nbPages < 2) return;
+
+            const prochain = objectifs.findIndex(function(li) { return !li.classList.contains('reached'); });
+            let page = Math.floor((prochain === -1 ? objectifs.length - 1 : prochain) / parPage);
+            const [precedent, suivant] = nav.querySelectorAll('button');
+
+            function afficher() {
+                objectifs.forEach(function(li, i) {
+                    li.hidden = Math.floor(i / parPage) !== page;
+                });
+                nav.querySelector('span').textContent = 'Page ' + (page + 1) + ' / ' + nbPages;
+                precedent.disabled = page === 0;
+                suivant.disabled = page === nbPages - 1;
+                precedent.classList.toggle('disabled', precedent.disabled);
+                suivant.classList.toggle('disabled', suivant.disabled);
+            }
+
+            nav.addEventListener('click', function(e) {
+                const bouton = e.target.closest('button');
+                if (!bouton || bouton.disabled) return;
+                page += Number(bouton.dataset.sens);
+                afficher();
+            });
+
+            nav.hidden = false;
+            afficher();
+        })();
+
         // Recherche en direct et flèches du classement individuel, sans recharger la page
         (function() {
             const form = document.getElementById('recherche-classement');

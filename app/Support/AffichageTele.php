@@ -17,6 +17,15 @@ class AffichageTele
         return $attendue !== '' && is_string($cle) && hash_equals($attendue, $cle);
     }
 
+    /** Total collecté en euros : 100 points = 1 €, admins exclus. */
+    public static function totalEuros(): float
+    {
+        $centimes = (int) User::participants()->withSum('pointsTelethon', 'nb_points')->get()
+            ->sum(fn (User $user) => (int) $user->points_telethon_sum_nb_points);
+
+        return round($centimes / 100, 2);
+    }
+
     public static function donnees(): array
     {
         // Les admins ne jouent pas : tout part des participants

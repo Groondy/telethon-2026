@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Goal;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Feature\Concerns\TelethonFixtures;
@@ -60,6 +62,65 @@ class TelethonAccueilTest extends TestCase
             ->assertSee('/telethon/dashboard', false)
             ->assertSee('Se Déconnecter')
             ->assertSee('ENSEMBLE,', false); // le bloc du haut est affiché pour tous
+    }
+
+    public function test_l_accueil_affiche_le_total_et_les_objectifs_de_dons(): void
+    {
+        // Victor rapporte 150 € (15 000 points) ; les points de l'admin ne comptent pas
+        DB::table('points_telethon')->insert([
+            'uid' => (string) Str::uuid(), 'user_uid' => User::where('prenom', 'Victor')->value('uid'), 'nb_points' => 15000, 'justificatif' => '',
+        ]);
+        Goal::create(['title' => 'Gâteau géant', 'somme' => 100]);
+        Goal::create(['title' => 'Course en pyjama', 'somme' => 200]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('href="#objectifs"', false)
+            ->assertSee('150 €')
+            ->assertSeeText('Plus que 50 € avant : Course en pyjama')
+            ->assertSeeInOrder(['Gâteau géant', 'Course en pyjama'])
+            ->assertSee('class="goal-item reached"', false)
+            ->assertSee('style="width: 50%"', false); // à mi-chemin entre 100 € et 200 €
+    }
+
+    public function test_sans_objectif_la_section_est_masquee(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('id="objectifs"', false)->assertDontSee('href="#objectifs"', false);
+    }
+
+    public function test_message_quand_tous_les_objectifs_sont_atteints(): void
+    {
+        DB::table('points_telethon')->insert([
+            'uid' => (string) Str::uuid(), 'user_uid' => User::where('prenom', 'Victor')->value('uid'), 'nb_points' => 1050, 'justificatif' => '',
+        ]);
+        Goal::create(['title' => 'Petit objectif', 'somme' => 10]);
+
+        $this->get('/')->assertSee('10,50 €')->assertSee('Tous les objectifs sont atteints');
+    }
+
+    public function test_le_programme_affiche_les_7_jours_sans_jour_j_avant_l_evenement(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-11-29 12:00', 'Europe/Paris'));
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSeeInOrder(['Jeudi', '03', 'Vendredi', '04', 'Samedi', 'Dimanche', 'Lundi', 'Mardi', 'Mercredi', '09'])
+            ->assertSee('Grande finale')
+            ->assertDontSee('jour aujourdhui', false)
+            ->assertDontSee('jour passe', false);
+    }
+
+    public function test_le_programme_met_en_avant_le_jour_en_cours(): void
+    {
+        // Samedi 5 à 0h30 à Paris (vendredi soir en UTC) : c'est bien samedi qui est mis en avant
+        Carbon::setTestNow(Carbon::parse('2026-12-05 00:30', 'Europe/Paris'));
+
+        $reponse = $this->get('/')->assertOk();
+        $html = $reponse->getContent();
+
+        $this->assertSame(2, substr_count($html, 'jour passe'));
+        $this->assertSame(1, substr_count($html, 'jour aujourdhui'));
+        $reponse->assertSeeInOrder(['jour aujourdhui', 'Samedi'], false);
     }
 
     public function test_la_mise_en_page_commune_propose_l_inscription(): void
