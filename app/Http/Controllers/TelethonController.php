@@ -11,7 +11,9 @@ use App\Models\User;
 use App\Support\InscriptionParticipant;
 use App\Support\Telephone;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class TelethonController extends Controller
@@ -77,9 +79,7 @@ class TelethonController extends Controller
         $user = Auth::user();
 
         // Classements : participants seulement (les organisateurs ne jouent pas)
-        $players = User::participants()->withSum('pointsTelethon', 'nb_points')
-            ->orderByDesc('points_telethon_sum_nb_points')->limit(5)
-            ->get();
+        $players = $this->classementIndividuel($request);
         $teams = Team::withSum('pointsTelethon', 'nb_points')
             ->orderByRaw('COALESCE(points_telethon_sum_nb_points, 0) DESC')
             ->get();
@@ -87,7 +87,47 @@ class TelethonController extends Controller
         // Les participants ne se connectent plus : plus de score personnel (bloc commenté dans la vue)
         $admin_telethon = $user && $user->organizerWithinEntities()->where("uid","telethon")->exists();
 
-        return view('telethon.home', compact('teams', 'players', 'admin_telethon'));
+        $recherche = (string) $request->input('recherche', '');
+
+        return view('telethon.home', compact('teams', 'players', 'admin_telethon', 'recherche'));
+    }
+
+    /**
+     * Classement individuel, 10 par page, filtré par prénom/nom (2 lettres minimum).
+     * Le rang est calculé sur tous les participants : à égalité de points, même rang.
+     * Calcul en PHP : quelques centaines de participants, et la recherche ignore
+     * accents et majuscules quelle que soit la base.
+     */
+    private function classementIndividuel(Request $request): LengthAwarePaginator
+    {
+        $joueurs = User::participants()->with('team')->withSum('pointsTelethon', 'nb_points')->get()
+            ->sortBy([['points_telethon_sum_nb_points', 'desc'], ['nom', 'asc'], ['prenom', 'asc']])
+            ->values();
+
+        // Liste triée : le rang ne change que quand les points baissent (1, 2, 2, 4…)
+        foreach ($joueurs as $index => $joueur) {
+            $precedent = $joueurs[$index - 1] ?? null;
+            $joueur->rang = $precedent && (int) $precedent->points_telethon_sum_nb_points === (int) $joueur->points_telethon_sum_nb_points
+                ? $precedent->rang
+                : $index + 1;
+        }
+
+        $normaliser = fn ($texte) => Str::lower(Str::ascii(trim(preg_replace('/\s+/', ' ', (string) $texte))));
+        $recherche = $normaliser($request->input('recherche', ''));
+        if (mb_strlen($recherche) >= 2) {
+            $joueurs = $joueurs->filter(function ($joueur) use ($recherche, $normaliser) {
+                return str_contains($normaliser($joueur->prenom . ' ' . $joueur->nom), $recherche)
+                    || str_contains($normaliser($joueur->nom . ' ' . $joueur->prenom), $recherche);
+            })->values();
+        }
+
+        $parPage = 10;
+        $page = LengthAwarePaginator::resolveCurrentPage();
+
+        return (new LengthAwarePaginator($joueurs->forPage($page, $parPage)->values(), $joueurs->count(), $parPage, $page, [
+            'path' => $request->url(),
+            'fragment' => 'classement',
+        ]))->withQueryString();
     }
 
 

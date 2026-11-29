@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap");
 
 :root {
     scroll-behavior: smooth;
@@ -8,15 +8,15 @@
     box-sizing: border-box;
 }
 .home {
-    --yellow: #FFC914;
-    --turquoise: #13B4BC;
-    --green: #91C51F;
-    --orange: #F36B18;
-    --pink: #A90F58;
-    --cream: #FFF9EC;
+    --yellow: #ffc914;
+    --turquoise: #13b4bc;
+    --green: #91c51f;
+    --orange: #f36b18;
+    --pink: #a90f58;
+    --cream: #fff9ec;
     --black: #101010;
 
-    font-family: 'Montserrat', sans-serif;
+    font-family: "Montserrat", sans-serif;
     color: var(--black);
     background: var(--cream);
     overflow: hidden;
@@ -61,7 +61,7 @@ nav a {
     color: var(--black);
     font-size: 13px;
     font-weight: 800;
-    transition: .2s;
+    transition: 0.2s;
 }
 
 nav a:hover {
@@ -78,7 +78,7 @@ nav a:hover {
     font-size: 13px;
     font-weight: 900;
     box-shadow: 4px 4px 0 var(--black);
-    transition: .2s;
+    transition: 0.2s;
 }
 
 .nav-button:hover,
@@ -87,7 +87,6 @@ nav a:hover {
     transform: translate(3px, 3px);
     box-shadow: none;
 }
-
 
 /* HERO */
 
@@ -121,7 +120,7 @@ nav a:hover {
 
 .hero h1 {
     font-size: clamp(48px, 6vw, 78px);
-    line-height: .98;
+    line-height: 0.98;
     font-weight: 900;
     margin: 30px 0;
     letter-spacing: -4px;
@@ -156,7 +155,7 @@ nav a:hover {
     font-size: 13px;
     font-weight: 900;
     box-shadow: 5px 5px 0 var(--black);
-    transition: .2s;
+    transition: 0.2s;
 }
 
 .btn-secondary {
@@ -177,7 +176,6 @@ nav a:hover {
     letter-spacing: 1px;
     flex-wrap: wrap;
 }
-
 
 /* HERO LOGO */
 
@@ -266,7 +264,6 @@ nav a:hover {
     color: var(--pink);
 }
 
-
 /* BANDEAU */
 
 .marquee {
@@ -283,7 +280,6 @@ nav a:hover {
     letter-spacing: 3px;
     word-spacing: 15px;
 }
-
 
 /* EVENTS */
 
@@ -334,7 +330,7 @@ nav a:hover {
     border: 3px solid var(--black);
     border-radius: 5px;
     box-shadow: 7px 7px 0 var(--black);
-    transition: .25s;
+    transition: 0.25s;
 }
 
 .event-card:hover {
@@ -374,7 +370,7 @@ nav a:hover {
     top: 20px;
     font-size: 28px;
     font-weight: 900;
-    opacity: .35;
+    opacity: 0.35;
 }
 
 .event-card h3 {
@@ -395,7 +391,6 @@ nav a:hover {
     font-weight: 900;
     letter-spacing: 1px;
 }
-
 
 /* OBJECTIVE */
 
@@ -493,7 +488,6 @@ nav a:hover {
     color: var(--yellow);
 }
 
-
 /* JOIN */
 
 .join {
@@ -531,9 +525,8 @@ nav a:hover {
     font-size: 14px;
     font-weight: 900;
     box-shadow: 5px 5px 0 white;
-    transition: .2s;
+    transition: 0.2s;
 }
-
 
 /* FOOTER */
 
@@ -588,7 +581,6 @@ footer {
     font-weight: 800;
 }
 
-
 /* RESPONSIVE */
 
 @media (max-width: 1000px) {
@@ -597,7 +589,7 @@ footer {
     }
 
     .hero-decoration {
-        transform: scale(.85);
+        transform: scale(0.85);
     }
 
     .event-grid {
@@ -610,7 +602,6 @@ footer {
 }
 
 @media (max-width: 768px) {
-
     .navbar {
         padding: 12px 5%;
         flex-wrap: wrap;
@@ -658,7 +649,7 @@ footer {
     .hero-decoration {
         width: 300px;
         height: 300px;
-        transform: scale(.85);
+        transform: scale(0.85);
         margin: -15px 0;
     }
 
@@ -717,7 +708,7 @@ footer {
 
 @media (max-width: 400px) {
     .hero-decoration {
-        transform: scale(.72);
+        transform: scale(0.72);
         margin: -35px 0;
     }
 
@@ -734,40 +725,6 @@ footer {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // ================================
 // CLASSEMENT DES ÉQUIPES
 // ================================
@@ -780,12 +737,11 @@ footer {
 .leaderboard-container {
     max-width: 1100px;
     margin: 60px auto 0;
-        /*display: grid;*/
+    /*display: grid;*/
     grid-template-columns: 1.5fr 1fr;
     gap: 30px;
     align-items: stretch;
 }
-
 
 // CLASSEMENT
 
@@ -877,6 +833,75 @@ footer {
     }
 }
 
+// RECHERCHE ET PAGES DU CLASSEMENT INDIVIDUEL
+
+.ranking-search {
+    margin-bottom: 20px;
+
+    input {
+        width: 100%;
+        padding: 14px 18px;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        color: #252525;
+        background: #f8f8f8;
+        border: 2px solid transparent;
+        border-radius: 16px;
+        outline: none;
+        transition: 0.25s;
+
+        &:focus {
+            background: white;
+            border-color: #13b4bc;
+        }
+    }
+}
+
+.ranking-empty {
+    padding: 18px 15px;
+    text-align: center;
+    color: #999;
+    font-weight: 600;
+}
+
+.ranking-pages {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    margin-top: 20px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #999;
+}
+
+.ranking-arrow {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1;
+    color: #ff784e;
+    background: #fff0e8;
+    border-radius: 50%;
+    text-decoration: none;
+    transition: 0.25s;
+
+    &:hover {
+        color: white;
+        background: #ff784e;
+    }
+
+    &.disabled {
+        color: #ccc;
+        background: #f3f3f3;
+    }
+}
+
 // PREMIÈRE PLACE
 
 .team-ranking.first {
@@ -884,6 +909,16 @@ footer {
 
     .rank-position {
         color: #e6a900;
+    }
+}
+
+// COULEUR D'ÉQUIPE (fond teinté, couleur du logo passée en --couleur-equipe)
+
+.team-ranking[style*="--couleur-equipe"] {
+    background: color-mix(in srgb, var(--couleur-equipe) 50%, white);
+
+    &:hover {
+        background: color-mix(in srgb, var(--couleur-equipe) 75%, white);
     }
 }
 

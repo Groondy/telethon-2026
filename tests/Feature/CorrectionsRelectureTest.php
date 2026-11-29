@@ -24,7 +24,7 @@ class CorrectionsRelectureTest extends TestCase
 
     public function test_la_migration_normalise_les_anciens_numeros(): void
     {
-        Artisan::call('migrate:rollback', ['--step' => 1]);
+        Artisan::call('migrate:rollback', ['--path' => 'database/migrations/2026_11_29_120000_participants_sans_compte.php']);
 
         // Numéros saisis librement par l'ancienne inscription avec compte
         foreach (['06 12 34 56 78', '0612345678', '+33 7 11 22 33 44', '', '12 34'] as $i => $numero) {

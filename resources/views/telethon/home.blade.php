@@ -118,7 +118,7 @@
                             <span>ÉDITION 2026</span>
                         </div>
                         @foreach ($teams as $index => $team)
-                        <div class="team-ranking {{ $index === 0 ? 'first' : '' }}">
+                        <div class="team-ranking {{ $index === 0 ? 'first' : '' }}" @if ($team->couleur) style="--couleur-equipe: {{ $team->couleur }}"@endif>
                             <span class="rank-position">
                                 {{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}
                             </span>
@@ -154,23 +154,49 @@
                             <h3>🏆 Classement individuel</h3>
                             <span>ÉDITION 2026</span>
                         </div>
-                        @foreach ($players as $index => $player)
-                        <div class="team-ranking {{ $index === 0 ? 'first' : '' }}">
-                            <span class="rank-position">
-                                {{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}
-                            </span>
 
-                            <div class="team-info">
-                                <strong>{{ $player->prenom }} {{ $player->nom }}</strong>
-                                <small>{{ $player?->team?->label ?? ""}}</small>
+                        <form id="recherche-classement" class="ranking-search" action="{{ route('accueil') }}#classement" method="get" role="search">
+                            <input type="search" name="recherche" value="{{ $recherche }}"
+                                placeholder="Rechercher un prénom ou un nom…" aria-label="Rechercher dans le classement individuel"
+                                autocomplete="off">
+                        </form>
+
+                        <div id="classement-individuel">
+                            @forelse ($players as $player)
+                            <div class="team-ranking {{ $player->rang === 1 ? 'first' : '' }}" @if ($player->team?->couleur) style="--couleur-equipe: {{ $player->team->couleur }}"@endif>
+                                <span class="rank-position">{{ str_pad($player->rang, 2, '0', STR_PAD_LEFT) }}</span>
+                                <div class="team-info">
+                                    <strong>{{ $player->prenom }} {{ $player->nom }}</strong>
+                                    <small>{{ $player?->team?->label ?? ""}}</small>
+                                </div>
+
+                                <span class="team-points">
+                                    {{ $player->points_telethon_sum_nb_points ?? 0 }}
+                                    <small>PTS</small>
+                                </span>
                             </div>
+                            @empty
+                            <p class="ranking-empty">{{ $recherche !== '' ? 'Personne ne correspond à cette recherche.' : 'Aucun participant pour le moment.' }}</p>
+                            @endforelse
 
-                            <span class="team-points">
-                                {{ $player->points_telethon_sum_nb_points ?? 0 }}
-                                <small>PTS</small>
-                            </span>
-                        </div>
-                        @endforeach
+                            @if ($players->hasPages())
+                            <nav class="ranking-pages" aria-label="Pages du classement individuel">
+                                @if ($players->onFirstPage())
+                                <span class="ranking-arrow disabled" aria-hidden="true">‹</span>
+                                @else
+                                <a class="ranking-arrow" href="{{ $players->previousPageUrl() }}" aria-label="Page précédente">‹</a>
+                                @endif
+
+                                <span>Page {{ $players->currentPage() }} / {{ $players->lastPage() }}</span>
+
+                                @if ($players->hasMorePages())
+                                <a class="ranking-arrow" href="{{ $players->nextPageUrl() }}" aria-label="Page suivante">›</a>
+                                @else
+                                <span class="ranking-arrow disabled" aria-hidden="true">›</span>
+                                @endif
+                            </nav>
+                            @endif
+                        </div><!-- fin classement-individuel -->
 
                     </div>
                 </div>
@@ -190,136 +216,194 @@
 
                 <div class="personal-points">
                     {{ $personalPoints }} <span>PTS</span>
-                </div>
+        </div>
 
-                <div class="personal-divider"></div>
+        <div class="personal-divider"></div>
 
-                <div class="personal-stats">
-                    <div>
-                        <strong>#{{ $personalRanking }}</strong>
-                        <span>Classement individuel</span>
-                    </div>
-
-                    <div>
-                        <strong>{{ $personalPoints }}</strong>
-                        <span>Points gagnés</span>
-                    </div>
-                </div>
-
-                <p>
-                    Continue tes efforts pour faire grimper
-                    le score de ton équipe !
-                </p>
-
+        <div class="personal-stats">
+            <div>
+                <strong>#{{ $personalRanking }}</strong>
+                <span>Classement individuel</span>
             </div>
-            @endauth
-            --}}
+
+            <div>
+                <strong>{{ $personalPoints }}</strong>
+                <span>Points gagnés</span>
+            </div>
+        </div>
+
+        <p>
+            Continue tes efforts pour faire grimper
+            le score de ton équipe !
+        </p>
+
+    </div>
+    @endauth
+    --}}
 
 
-            <!-- EVENEMENTS -->
-            <section class="events" id="evenements">
+    <!-- EVENEMENTS -->
+    <section class="events" id="evenements">
 
-                <div class="section-title">
-                    <span class="section-tag">✦ LE PROGRAMME ✦</span>
-                    <h2>
-                        DU FUN,<br>
-                        DU FUN ET <span>ENCORE DU FUN !</span>
-                    </h2>
-                    <p>
-                        Prépare-toi ! Le comité Téléthon t'a concocté
-                        un programme plein de surprises.
-                    </p>
-                </div>
+        <div class="section-title">
+            <span class="section-tag">✦ LE PROGRAMME ✦</span>
+            <h2>
+                DU FUN,<br>
+                DU FUN ET <span>ENCORE DU FUN !</span>
+            </h2>
+            <p>
+                Prépare-toi ! Le comité Téléthon t'a concocté
+                un programme plein de surprises.
+            </p>
+        </div>
 
-                <div class="event-grid">
+        <div class="event-grid">
 
-                    <article class="event-card turquoise">
-                        <div class="event-icon">🎯</div>
-                        <span class="event-number">01</span>
-                        <h3>Défis & challenges</h3>
-                        <p>
-                            Question pour un champion, Burger quizz et les énigmes et défie du fort.
-                        </p>
-                    </article>
+            <article class="event-card turquoise">
+                <div class="event-icon">🎯</div>
+                <span class="event-number">01</span>
+                <h3>Défis & challenges</h3>
+                <p>
+                    Question pour un champion, Burger quizz et les énigmes et défie du fort.
+                </p>
+            </article>
 
-                    <article class="event-card yellow">
-                        <div class="event-icon">🎮</div>
-                        <span class="event-number">02</span>
-                        <h3>Jeux & animations</h3>
-                        <p>
-                            Viens t'amuser et partager un moment
-                            convivial devant un dessin animé et une partie de jeux vidéo.
-                        </p>
-                    </article>
+            <article class="event-card yellow">
+                <div class="event-icon">🎮</div>
+                <span class="event-number">02</span>
+                <h3>Jeux & animations</h3>
+                <p>
+                    Viens t'amuser et partager un moment
+                    convivial devant un dessin animé et une partie de jeux vidéo.
+                </p>
+            </article>
 
-                    <article class="event-card orange">
-                        <div class="event-icon">🏆</div>
-                        <span class="event-number">03</span>
-                        <h3>Compétitions</h3>
-                        <p>
-                            Défends tes couleurs et tente
-                            de décrocher la victoire !
-                        </p>
-                    </article>
+            <article class="event-card orange">
+                <div class="event-icon">🏆</div>
+                <span class="event-number">03</span>
+                <h3>Compétitions</h3>
+                <p>
+                    Défends tes couleurs et tente
+                    de décrocher la victoire !
+                </p>
+            </article>
 
-                    <article class="event-card green">
-                        <div class="event-icon">🎨</div>
-                        <span class="event-number">04</span>
-                        <h3>Ateliers créatifs</h3>
-                        <p>
-                            Exprime ta créativité à travers
-                            des activités originales.
-                        </p>
-                    </article>
+            <article class="event-card green">
+                <div class="event-icon">🎨</div>
+                <span class="event-number">04</span>
+                <h3>Ateliers créatifs</h3>
+                <p>
+                    Exprime ta créativité à travers
+                    des activités originales.
+                </p>
+            </article>
 
-                    <article class="event-card pink">
-                        <div class="event-icon">🎤</div>
-                        <span class="event-number">05</span>
-                        <h3>Animations surprises</h3>
-                        <p>
-                            Des moments inattendus pour
-                            mettre de l'ambiance !
-                        </p>
-                    </article>
+            <article class="event-card pink">
+                <div class="event-icon">🎤</div>
+                <span class="event-number">05</span>
+                <h3>Animations surprises</h3>
+                <p>
+                    Des moments inattendus pour
+                    mettre de l'ambiance !
+                </p>
+            </article>
 
-                    <article class="event-card turquoise">
-                        <div class="event-icon">❤️</div>
-                        <span class="event-number">06</span>
-                        <h3>Solidarité</h3>
-                        <p>
-                            Chaque participation contribue
-                            à soutenir la recherche.
-                        </p>
-                    </article>
-
-                </div>
-
-            </section>
-
-
-            <!-- FOOTER -->
-            <footer>
-                <div class="footer-top">
-                    <div class="footer-logo">
-                        <img src="/images/telethon/logo.png" alt="Téléthon">
-                        <div>
-                            <strong>BDH × TÉLÉTHON</strong>
-                            <p>Unis par la solidarité, motivés par l'espoir.</p>
-                        </div>
-                    </div>
-
-                    <a href="#accueil" class="back-top">↑ RETOUR EN HAUT</a>
-                </div>
-
-                <div class="footer-bottom">
-                    <span>© 2026 BDH - Tous droits réservés</span>
-                    <span>FAIT AVEC ❤️ POUR LE TÉLÉTHON · <a href="{{ route('login') }}" title="Espace organisateurs" style="color: inherit;">ESPACE ORGANISATEURS</a></span>
-                </div>
-            </footer>
+            <article class="event-card turquoise">
+                <div class="event-icon">❤️</div>
+                <span class="event-number">06</span>
+                <h3>Solidarité</h3>
+                <p>
+                    Chaque participation contribue
+                    à soutenir la recherche.
+                </p>
+            </article>
 
         </div>
 
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-top">
+            <div class="footer-logo">
+                <img src="/images/telethon/logo.png" alt="Téléthon">
+                <div>
+                    <strong>BDH × TÉLÉTHON</strong>
+                    <p>Unis par la solidarité, motivés par l'espoir.</p>
+                </div>
+            </div>
+
+            <a href="#accueil" class="back-top">↑ RETOUR EN HAUT</a>
+        </div>
+
+        <div class="footer-bottom">
+            <span>© 2026 BDH - Tous droits réservés</span>
+            <span>FAIT AVEC ❤️ POUR LE TÉLÉTHON · <a href="{{ route('login') }}" title="Espace organisateurs" style="color: inherit;">ESPACE ORGANISATEURS</a></span>
+        </div>
+    </footer>
+
     </div>
+
+    </div>
+
+    <script>
+        // Recherche en direct et flèches du classement individuel, sans recharger la page
+        (function() {
+            const form = document.getElementById('recherche-classement');
+            const zone = document.getElementById('classement-individuel');
+            let minuteur = null;
+            let derniereRequete = 0;
+
+            function charger(url) {
+                const numero = ++derniereRequete;
+                fetch(url, {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
+                    .then(function(reponse) {
+                        if (!reponse.ok) throw new Error(reponse.status);
+                        return reponse.text();
+                    })
+                    .then(function(html) {
+                        if (numero !== derniereRequete) return; // une requête plus récente est partie entre-temps
+                        const nouvelle = new DOMParser().parseFromString(html, 'text/html').getElementById('classement-individuel');
+                        if (!nouvelle) return;
+                        zone.innerHTML = nouvelle.innerHTML;
+                        history.replaceState(null, '', url); // rechargement = même recherche et même page
+                    })
+                    .catch(function() {
+                        window.location.href = url; // souci réseau : chargement classique
+                    });
+            }
+
+            function urlRecherche() {
+                const texte = form.elements.recherche.value.trim();
+                return @json(route('accueil')) + (texte ? '?recherche=' + encodeURIComponent(texte) : '') + '#classement';
+            }
+
+            form.addEventListener('input', function() {
+                clearTimeout(minuteur);
+                minuteur = setTimeout(function() {
+                    charger(urlRecherche());
+                }, 300);
+            });
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                clearTimeout(minuteur);
+                charger(urlRecherche());
+            });
+
+            zone.addEventListener('click', function(e) {
+                const lien = e.target.closest('.ranking-pages a[href]');
+                if (!lien || e.ctrlKey || e.metaKey || e.shiftKey) return; // Ctrl+clic = nouvel onglet
+                e.preventDefault();
+                charger(lien.href);
+            });
+        })();
+    </script>
 
 </body>
 

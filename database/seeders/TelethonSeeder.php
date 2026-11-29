@@ -40,7 +40,7 @@ class TelethonSeeder extends Seeder
             ['uid' => 'e1','label' => 'Etchebest', 'couleur' => '#ff815a'],
             ['uid' => 'e2','label' => 'Nabilla', 'couleur' => '#ef6bbf'],
             ['uid' => 'e3','label' => 'Père Fouras', 'couleur' => '#70c247'],
-            ['uid' => 'e4','label' => 'Lepers', 'couleur' => '#4343ba'],
+            ['uid' => 'e4','label' => 'Lepers', 'couleur' => '#3333aa'],
         ];
 
         $teams = [];
