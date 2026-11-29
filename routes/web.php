@@ -66,7 +66,8 @@ Route::get('/telethon/questions', function(){
 
 // Inscription publique des participants (sans compte)
 Route::get('/inscription', [InscriptionController::class, 'formulaire'])->name('inscription');
-Route::post('/inscription', [InscriptionController::class, 'enregistrer']);
+// 10 envois par minute et par adresse IP : freine un script qui inscrirait de faux participants
+Route::post('/inscription', [InscriptionController::class, 'enregistrer'])->middleware('throttle:10,1');
 Route::get('/inscription/resultat', [InscriptionController::class, 'resultat'])->name('inscription.resultat');
 Route::get('/telethon/tele', [TelethonController::class,'tele']);
 
