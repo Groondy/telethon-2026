@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Téléthon 2026 – IMT Nord Europe</title>
     <meta name="description" content="Le BDH d'IMT Nord Europe se mobilise pour le Téléthon 2026 : une semaine de défis, de jeux et d'animations pour faire avancer la recherche. Inscris-toi !">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/telethon/favicon/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/telethon/favicon/apple-touch-icon.png">
     @vite(['resources/css/telethon.scss'])
 </head>
 
