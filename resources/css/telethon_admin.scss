@@ -750,6 +750,25 @@
         }
     }
 
+    .points-payant {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-weight: 600;
+        cursor: pointer;
+
+        input {
+            width: auto;
+            min-height: 0;
+            padding: 0;
+        }
+    }
+
+    // Activité : points sans argent, fond bleu clair pour la distinguer des ventes
+    .points-item-activite {
+        background: #E8F7F8;
+    }
+
     .points-dialog-sous-titre {
         margin: 1.5rem 0 0.75rem;
         font-weight: 700;
@@ -872,5 +891,34 @@
 
     .objectifs-vide {
         font-weight: 600;
+    }
+}
+
+// ========================================
+// CADRE "SUPPRIMER UN PARTICIPANT"
+// ========================================
+
+.points-dialog {
+    .suppression-texte {
+        margin: 0 0 1.25rem;
+        line-height: 1.5;
+    }
+
+    .suppression-boutons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    // .ajout-form impose display:flex, qui l'emporterait sur l'attribut hidden
+    .suppression-etape-1[hidden],
+    .suppression-etape-2[hidden] {
+        display: none;
+    }
+
+    .btn-danger:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
     }
 }

@@ -133,6 +133,12 @@
             </div>
         @endif
 
+        @if($errors->suppression->any())
+            <div class="alert alert-danger">
+                {{ $errors->suppression->first() }} Aucun participant n'a été supprimé.
+            </div>
+        @endif
+
         {{-- Résultats (tableau + pagination) : zone remplacée par la recherche dynamique --}}
         <div id="resultats">
 
@@ -203,23 +209,16 @@
                                         Ajouter des points
                                     </button>
 
-                                    {{--Supprimer utilisateur :
-
-                                    <form
-                                        action="{{ route('users.destroy', $user->uid) }}"
-                                        method="POST"
-                                        onsubmit="return confirm('Voulez-vous vraiment supprimer cet utilisateur ?')"
+                                    {{-- Ouvre le cadre de suppression (deux confirmations, script plus bas) --}}
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-danger open-suppression"
+                                        data-suppression-url="{{ route('users.destroy', $user->uid) }}"
+                                        data-nom="{{ $user->prenom }} {{ $user->nom }}"
+                                        data-points="{{ (int) $user->points_telethon_sum_nb_points }}"
                                     >
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button
-                                            type="submit"
-                                            class="btn btn-sm btn-danger"
-                                        >
-                                            Supprimer
-                                        </button>
-                                    </form>--}}
+                                        Supprimer
+                                    </button>
 
 
                                 </div>
@@ -405,26 +404,70 @@
             @csrf
             <label for="points-manuel">Points :</label>
             <input type="number" name="points" id="points-manuel" placeholder="Ex : 200" required>
+            {{-- Décochée = activité ou bonus : des points sans argent --}}
+            <label class="points-payant">
+                <input type="checkbox" name="payant" value="1">
+                Payé (100 points = 1 €)
+            </label>
             <button type="submit" class="btn btn-sm btn-success">Ajouter</button>
         </form>
 
-        {{-- Articles : un clic ajoute directement leurs points --}}
+        {{-- Articles : un clic ajoute directement leurs points. Prix à 0 = activité (points sans argent) --}}
         @if($item_ventes->isNotEmpty())
-            <p class="points-dialog-sous-titre">Ou choisir un article :</p>
+            <p class="points-dialog-sous-titre">Ou choisir un article ou une activité :</p>
 
             <div class="points-items">
                 @foreach($item_ventes as $iv)
                     <form method="POST" class="points-form">
                         @csrf
-                        <input type="hidden" name="points" value="{{ $iv->value }}">
-                        <button type="submit" class="points-item">
+                        <input type="hidden" name="item" value="{{ $iv->uid }}">
+                        <button type="submit" class="points-item{{ (float) $iv->prix > 0 ? '' : ' points-item-activite' }}">
                             <strong>{{ $iv->label }}</strong>
                             <span>{{ $iv->value }} pts</span>
+                            <span>{{ (float) $iv->prix > 0 ? number_format((float) $iv->prix, fmod((float) $iv->prix, 1) == 0 ? 0 : 2, ',', ' ') . ' €' : 'Activité' }}</span>
                         </button>
                     </form>
                 @endforeach
             </div>
         @endif
+
+      </div>
+    </dialog>
+
+    {{-- Cadre "Supprimer un participant" : étape 1 = avertissement, étape 2 = taper SUPPRIMER.
+         Le serveur revérifie le mot ; en cas de refus, un message s'affiche en haut de page. --}}
+    <dialog id="suppression-dialog" class="points-dialog" aria-labelledby="suppression-dialog-titre">
+      <div class="points-dialog-contenu">
+
+        <div class="points-dialog-header">
+            <h2 id="suppression-dialog-titre">Supprimer <span class="suppression-nom"></span> ?</h2>
+            <button type="button" class="points-dialog-close" aria-label="Fermer">✕</button>
+        </div>
+
+        <div class="suppression-etape-1">
+            <p class="suppression-texte">
+                Le participant et ses <strong class="suppression-points"></strong> points seront
+                <strong>définitivement effacés</strong>. Les classements de son équipe baisseront d'autant.
+                Cette action est irréversible.
+            </p>
+            <div class="suppression-boutons">
+                <button type="button" class="btn btn-sm btn-secondary suppression-annuler">Annuler</button>
+                <button type="button" class="btn btn-sm btn-danger suppression-continuer">Continuer</button>
+            </div>
+        </div>
+
+        <form method="POST" class="suppression-etape-2 ajout-form" hidden>
+            @csrf
+            @method('DELETE')
+            <label>
+                Pour confirmer, tapez SUPPRIMER
+                <input type="text" name="confirmation" autocomplete="off" autocapitalize="characters" required>
+            </label>
+            <div class="suppression-boutons">
+                <button type="button" class="btn btn-sm btn-secondary suppression-annuler">Annuler</button>
+                <button type="submit" class="btn btn-sm btn-danger suppression-valider" disabled>Supprimer définitivement</button>
+            </div>
+        </form>
 
       </div>
     </dialog>
@@ -532,6 +575,49 @@
         if (dialogAjout.dataset.ouvrir) {
             dialogAjout.showModal(); // ajout refusé : on rouvre avec les erreurs et la saisie
         }
+
+        // ---------- Cadre "Supprimer un participant" ----------
+        const dialogSuppr = document.getElementById('suppression-dialog');
+        const etape1 = dialogSuppr.querySelector('.suppression-etape-1');
+        const etape2 = dialogSuppr.querySelector('.suppression-etape-2');
+        const saisie = etape2.querySelector('input[name="confirmation"]');
+        const valider = etape2.querySelector('.suppression-valider');
+
+        document.addEventListener('click', function (e) {
+            const bouton = e.target.closest('.open-suppression');
+            if (!bouton) return;
+
+            dialogSuppr.querySelector('.suppression-nom').textContent = bouton.dataset.nom;
+            dialogSuppr.querySelector('.suppression-points').textContent = bouton.dataset.points;
+            etape2.action = bouton.dataset.suppressionUrl;
+            etape2.reset();
+            valider.disabled = true;
+            etape1.hidden = false;
+            etape2.hidden = true;
+            dialogSuppr.showModal();
+        });
+
+        dialogSuppr.querySelector('.suppression-continuer').addEventListener('click', function () {
+            etape1.hidden = true;
+            etape2.hidden = false;
+            saisie.focus();
+        });
+
+        // Le bouton final ne s'active qu'avec le mot exact
+        saisie.addEventListener('input', function () {
+            valider.disabled = saisie.value.trim().toUpperCase() !== 'SUPPRIMER';
+        });
+
+        // Le serveur attend SUPPRIMER en majuscules : on normalise avant l'envoi
+        etape2.addEventListener('submit', function () {
+            saisie.value = saisie.value.trim().toUpperCase();
+        });
+
+        dialogSuppr.querySelectorAll('.suppression-annuler').forEach(function (bouton) {
+            bouton.addEventListener('click', function () {
+                dialogSuppr.close();
+            });
+        });
 
         // ---------- Fermeture des cadres ----------
         document.querySelectorAll('dialog.points-dialog').forEach(function (cadre) {

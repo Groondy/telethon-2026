@@ -22,6 +22,11 @@ class points_telethon extends Model
         'user_uid',
         'nb_points',
         'justificatif',
+        'payant',
+    ];
+
+    protected $casts = [
+        'payant' => 'boolean',
     ];
 
     public function user()

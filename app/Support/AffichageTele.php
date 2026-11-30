@@ -17,11 +17,12 @@ class AffichageTele
         return $attendue !== '' && is_string($cle) && hash_equals($attendue, $cle);
     }
 
-    /** Total collecté en euros : 100 points = 1 €, admins exclus. */
+    /** Total collecté en euros : points payants seulement (100 points = 1 €), admins exclus. */
     public static function totalEuros(): float
     {
-        $centimes = (int) User::participants()->withSum('pointsTelethon', 'nb_points')->get()
-            ->sum(fn (User $user) => (int) $user->points_telethon_sum_nb_points);
+        $centimes = (int) points_telethon::where('payant', true)
+            ->whereIn('user_uid', User::participants()->select('uid'))
+            ->sum('nb_points');
 
         return round($centimes / 100, 2);
     }
@@ -32,7 +33,7 @@ class AffichageTele
         $participants = User::participants()->with('team')->withSum('pointsTelethon', 'nb_points')->get();
         $points = fn (User $user) => (int) $user->points_telethon_sum_nb_points;
 
-        $total = $participants->sum($points) / 100;
+        $total = self::totalEuros(); // l'argent, pas les points : les activités n'en rapportent pas
 
         $parEquipe = $participants->groupBy('team_uid')->map(fn ($membres) => $membres->sum($points));
         $equipes = Team::all()

@@ -18,9 +18,10 @@ class TelethonSeeder extends Seeder
     {
         // ARTICLES EN VENTE
         $items = [
-            ['label' => 'Crêpe', 'value' => '150', 'prix' => '2'],
-            ['label' => 'Gaufre', 'value' => '100', 'prix' => '2'],
-            ['label' => 'Bonbon', 'value' => '50', 'prix' => '2'],
+            // 100 points = 1 € ; prix 0 = activité (des points sans argent)
+            ['label' => 'Crêpe', 'value' => '200', 'prix' => '2'],
+            ['label' => 'Gaufre', 'value' => '200', 'prix' => '2'],
+            ['label' => 'Bonbon', 'value' => '50', 'prix' => '0.5'],
         ];
 
         foreach ($items as $item) {

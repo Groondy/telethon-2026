@@ -204,28 +204,41 @@ class TelethonController extends Controller
        return back()
            ->with('success',"");
    }
+   // Ajout de points : soit un article (ses points ; payant si son prix est > 0, sinon c'est une activité),
+   // soit un nombre libre avec la case « payé » (décochée par défaut)
    public function addPoints(Request $request, User $user){
-        $user2 = Auth::user();
+       $this->verifierAdmin();
 
-        if(!$user2) abort(403);
+       if ($request->filled('item')) {
+           $validated = $request->validate([
+               'item' => ['required', 'string', 'exists:item_ventes,uid'],
+           ], [
+               'item.exists' => 'Cet article n\'existe plus.',
+           ]);
+           $item = Item_ventes::findOrFail($validated['item']);
+           $points = (int) $item->value;
+           $payant = (float) $item->prix > 0;
+           $justificatif = $item->label;
+       } else {
+           $validated = $request->validate([
+               'points' => ['required', 'integer'],
+               'payant' => ['nullable', 'boolean'],
+           ]);
+           $points = (int) $validated['points'];
+           $payant = $request->boolean('payant');
+           $justificatif = 'Ajout manuel';
+       }
 
-        $admin_telethon = $user2->organizerWithinEntities()->where("uid","telethon")->firstOrFail();
-
-       // Validation
-       $validated = $request->validate([
-           'points' => ['required', 'integer'],
+       points_telethon::create([
+           'user_uid' => $user->uid,
+           'nb_points' => $points,
+           'justificatif' => $justificatif,
+           'payant' => $payant,
        ]);
 
-       // Ajouter les points
-        points_telethon::create([
-            "user_uid"=>$user->uid,
-            "nb_points"=>$validated['points'],
-            "justificatif"=>""
-        ])->save();
-
-
        return back()
-           ->with('success', $validated['points'] . ' point(s) ajouté(s) à ' . $user->prenom . ' ' . $user->nom . '.');
+           ->with('success', $points . ' point(s) ajouté(s) à ' . $user->prenom . ' ' . $user->nom
+               . ($payant ? ' (' . number_format($points / 100, 2, ',', ' ') . ' €).' : ' (sans argent).'));
    }
 
    // Ajout d'un participant par un admin (même règles que l'inscription publique)
@@ -301,22 +314,26 @@ class TelethonController extends Controller
            ->with('success', $user->prenom . ' ' . $user->nom . ' a été modifié(e).');
    }
 
-   public function destroy_user(User $user)
+   // Suppression définitive d'un participant (ses points partent avec lui, cascade en base).
+   // Le cadre du dashboard demande de taper SUPPRIMER : on le revérifie ici.
+   public function destroy_user(Request $request, User $user)
    {
+       $this->verifierAdmin();
 
-        $user2 = Auth::user();
+       // Seuls les participants peuvent être supprimés d'ici, jamais un admin
+       if (!User::participants()->whereKey($user->getKey())->exists()) abort(404);
 
-        if(!$user2) abort(403);
-
-        $admin_telethon = $user2->organizerWithinEntities()->where("uid","telethon")->firstOrFail();
+       $request->validateWithBag('suppression', [
+           'confirmation' => ['required', 'in:SUPPRIMER'],
+       ], [
+           'confirmation.*' => 'Tapez SUPPRIMER pour confirmer la suppression.',
+       ]);
 
        $userName = $user->prenom . ' ' . $user->nom;
 
        $user->delete();
 
-       return redirect()
-           ->route('telethon.dashboard')
-           ->with('success', 'L\'utilisateur ' . $userName . ' a été supprimé.');
+       return back()->with('success', 'Le participant ' . $userName . ' a été supprimé.');
    }
 
     // ---------- Objectifs de dons ----------
