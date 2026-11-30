@@ -174,3 +174,66 @@
         box-shadow: 6px 6px 0 var(--black);
     }
 }
+
+// Pages CGU et politique de confidentialité
+.telethon-main .texte-legal {
+    font-size: 15px;
+    line-height: 1.7;
+
+    h1 {
+        font-size: clamp(28px, 5vw, 44px);
+        letter-spacing: -1px;
+    }
+
+    h2 {
+        font-size: 15px;
+    }
+
+    .texte-legal-date {
+        font-weight: 700;
+        opacity: 0.7;
+        margin-top: 0;
+    }
+
+    ul {
+        padding-left: 1.3em;
+    }
+
+    li {
+        margin-bottom: 0.3em;
+    }
+
+    // Tableaux : défilement horizontal sur téléphone plutôt que débordement de la page
+    .texte-legal-tableau {
+        overflow-x: auto;
+        margin: 12px 0 18px;
+        border: 3px solid var(--black);
+        border-radius: 14px;
+        background: #fff;
+    }
+
+    table {
+        width: 100%;
+        min-width: 520px;
+        border-collapse: collapse;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    th,
+    td {
+        padding: 10px 12px;
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    th {
+        background: var(--yellow);
+        font-weight: 800;
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+}

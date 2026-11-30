@@ -100,21 +100,26 @@ Route::controller(LoginController::class)->group(function () {
     Route::get('/deconnexion', 'deconnexion');
 });
 
-Route::get('/cgu', function () {
-    return response(
-        file_get_contents(resource_path('pdf/cgu.pdf')),
-        200,
-        ['Content-Type' => 'application/pdf; charset=UTF-8']
-    );
-})->name('cgu');
+// CGU et politique de confidentialité du Téléthon : pages du site (resources/views/telethon/)
+Route::view('/cgu', 'telethon.cgu')->name('cgu');
+Route::view('/confidentialite', 'telethon.confidentialite')->name('confidentialite');
 
-Route::get('/confidentialite', function () {
-    return response(
-        file_get_contents(resource_path('pdf/confidentialite.pdf')),
-        200,
-        ['Content-Type' => 'application/pdf; charset=UTF-8']
-    );
-})->name('confidentialite');
+// HypAIR désactivé pour le Téléthon : CGU et confidentialité d'HypAIR en PDF (resources/pdf/)
+// Route::get('/cgu', function () {
+//     return response(
+//         file_get_contents(resource_path('pdf/cgu.pdf')),
+//         200,
+//         ['Content-Type' => 'application/pdf; charset=UTF-8']
+//     );
+// })->name('cgu');
+
+// Route::get('/confidentialite', function () {
+//     return response(
+//         file_get_contents(resource_path('pdf/confidentialite.pdf')),
+//         200,
+//         ['Content-Type' => 'application/pdf; charset=UTF-8']
+//     );
+// })->name('confidentialite');
 
 
 // HypAIR désactivé pour le Téléthon : administration, entités, calendrier, contact, profils

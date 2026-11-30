@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap");
+@use "montserrat";
 
 // Unité relative : 1 % de la largeur d'un cadre 16:9 qui tient dans l'écran
 @function u($n) {
