@@ -29,10 +29,10 @@
                 <nav>
                     <a href="#accueil">Accueil</a>
                     @if ($goals->isNotEmpty())
-                    <a href="#objectifs">Objectifs</a>
+                    <a href="#objectifs">Sub goal</a>
                     @endif
-                    <a href="#evenements">Les événements</a>
-                    <a href="#classement">Notre mission</a>
+                    <a href="#evenements">Classement</a>
+                    <a href="#classement">Programme</a>
                     @if ($admin_telethon ?? "")
                     <a href="/telethon/dashboard">Admin</a>
                     @endif
@@ -48,7 +48,7 @@
             <section class="hero" id="accueil">
 
                 <div class="hero-content">
-                    <span class="tag">★ ÉDITION TV THON 2026 ★</span>
+                    <span class="tag">★ ÉDITION TV THON ★</span>
 
                     <h1>
                         ENSEMBLE,<br>
@@ -58,7 +58,7 @@
                     </h1>
 
                     <p>
-                        Le BDH se mobilise pour le Téléthon !
+                        Le Téléthon se mobilisent !
                         Une semaine de défis, de jeux et d'animations
                         pour une seule mission : faire avancer la recherche.
                     </p>
@@ -68,7 +68,7 @@
                             Je m'inscris →
                         </a>
                         <a href="#evenements" class="btn-secondary">
-                            Découvrir les activités
+                            Découvrir le programme
                         </a>
                     </div>
 
@@ -92,21 +92,21 @@
 
 
             @php
-                // 1234.5 → « 1 234,50 € », 150 → « 150 € »
-                $euros = fn ($montant) => number_format($montant, fmod($montant, 1) == 0 ? 0 : 2, ',', ' ') . ' €';
+            // 1234.5 → « 1 234,50 € », 150 → « 150 € »
+            $euros = fn ($montant) => number_format($montant, fmod($montant, 1) == 0 ? 0 : 2, ',', ' ') . ' €';
 
-                // Bandeau FLASH, comme sur l'écran télé : vrais chiffres puis slogans
-                $leader = $teams->first();
-                $flash = array_filter([
-                    $euros($totalEuros) . ' déjà collectés pour la recherche',
-                    $leader && $leader->points_telethon_sum_nb_points > 0
-                        ? $leader->label . ' en tête avec ' . $leader->points_telethon_sum_nb_points . ' pts' : null,
-                    $prochainObjectif
-                        ? 'Plus que ' . $euros($prochainObjectif->somme - $totalEuros) . ' avant : ' . $prochainObjectif->title : null,
-                    'Ensemble pour la recherche',
-                    'Chaque geste compte',
-                ]);
-                $flash = mb_strtoupper(implode('   ★   ', $flash)) . '   ★   ';
+            // Bandeau FLASH, comme sur l'écran télé : vrais chiffres puis slogans
+            $leader = $teams->first();
+            $flash = array_filter([
+            $euros($totalEuros) . ' déjà collectés pour la recherche',
+            $leader && $leader->points_telethon_sum_nb_points > 0
+            ? $leader->label . ' en tête avec ' . $leader->points_telethon_sum_nb_points . ' pts' : null,
+            $prochainObjectif
+            ? 'Plus que ' . $euros($prochainObjectif->somme - $totalEuros) . ' avant : ' . $prochainObjectif->title : null,
+            'Ensemble pour la recherche',
+            'Chaque geste compte',
+            ]);
+            $flash = mb_strtoupper(implode(' ★ ', $flash)) . ' ★ ';
             @endphp
 
             <!-- BANDEAU FLASH (texte en double pour une boucle sans à-coup) -->
@@ -125,14 +125,11 @@
             <section class="goals" id="objectifs">
 
                 <div class="section-title">
-                    <span class="section-tag">💰 NOS OBJECTIFS</span>
+                    <span class="section-tag">💰 SUB GOAL</span>
                     <h2>
-                        CHAQUE POINT, <span>C'EST UN DON !</span>
+                        CHAQUE EURO, <span>C'EST DES POINTS !</span>
                     </h2>
-                    <p>
-                        Les points gagnés par les participants financent la recherche.
-                        Atteignons ensemble tous nos objectifs !
-                    </p>
+
                 </div>
 
                 <div class="goals-container">
@@ -155,25 +152,25 @@
                     </div>
 
                     <div class="goals-side">
-                    <ol class="goals-list" id="goals-list">
-                        @foreach ($goals as $goal)
-                        <li class="goal-item{{ $goal->somme <= $totalEuros ? ' reached' : '' }}">
-                            <span class="goal-check" aria-hidden="true">{{ $goal->somme <= $totalEuros ? '✓' : '' }}</span>
-                            <span class="goal-title">{{ $goal->title }}</span>
-                            <span class="goal-sum">{{ $euros($goal->somme) }}</span>
-                            @if ($goal->somme <= $totalEuros)
-                            <span class="visually-hidden">(atteint)</span>
-                            @endif
-                        </li>
-                        @endforeach
-                    </ol>
+                        <ol class="goals-list" id="goals-list">
+                            @foreach ($goals as $goal)
+                            <li class="goal-item{{ $goal->somme <= $totalEuros ? ' reached' : '' }}">
+                                <span class="goal-check" aria-hidden="true">{{ $goal->somme <= $totalEuros ? '✓' : '' }}</span>
+                                <span class="goal-title">{{ $goal->title }}</span>
+                                <span class="goal-sum">{{ $euros($goal->somme) }}</span>
+                                @if ($goal->somme <= $totalEuros)
+                                    <span class="visually-hidden">(atteint)</span>
+                                    @endif
+                            </li>
+                            @endforeach
+                        </ol>
 
-                    {{-- Flèches ajoutées par le script en bas de page (sans JS : liste complète) --}}
-                    <nav class="ranking-pages goals-pages" id="goals-pages" aria-label="Pages des objectifs" hidden>
-                        <button type="button" class="ranking-arrow" data-sens="-1" aria-label="Objectifs précédents">‹</button>
-                        <span></span>
-                        <button type="button" class="ranking-arrow" data-sens="1" aria-label="Objectifs suivants">›</button>
-                    </nav>
+                        {{-- Flèches ajoutées par le script en bas de page (sans JS : liste complète) --}}
+                        <nav class="ranking-pages goals-pages" id="goals-pages" aria-label="Pages des objectifs" hidden>
+                            <button type="button" class="ranking-arrow" data-sens="-1" aria-label="Objectifs précédents">‹</button>
+                            <span></span>
+                            <button type="button" class="ranking-arrow" data-sens="1" aria-label="Objectifs suivants">›</button>
+                        </nav>
                     </div>
 
                 </div>
@@ -187,12 +184,12 @@
             <section class="leaderboard" id="classement">
 
                 <div class="section-title">
-                    <span class="section-tag">🏆 LE CLASSEMENT</span>
+                    <span class="section-tag">🏆 CLASSEMENT</span>
                     <h2>
                         QUI SERA <span>LE GRAND GAGNANT ?</span>
                     </h2>
                     <p>
-                        Chaque défi compte ! Découvre les scores des équipes
+                        Chaque don compte ! Découvre les scores des équipes
                         et suis ta progression.
                     </p>
                 </div>
@@ -203,7 +200,6 @@
 
                         <div class="ranking-header">
                             <h3>🏆 Classement des équipes</h3>
-                            <span>ÉDITION 2026</span>
                         </div>
                         @php $maxPoints = $teams->max('points_telethon_sum_nb_points') ?? 0; @endphp
                         @foreach ($teams as $index => $team)
@@ -244,7 +240,6 @@
 
                         <div class="ranking-header">
                             <h3>🏆 Classement individuel</h3>
-                            <span>ÉDITION 2026</span>
                         </div>
 
                         <form id="recherche-classement" class="ranking-search" action="{{ route('accueil') }}#classement" method="get" role="search">
@@ -342,10 +337,10 @@
         <div class="section-title">
             <span class="section-tag">✦ LE PROGRAMME ✦</span>
             <h2>
-                7 JOURS, <span>7 FOIS PLUS DE FUN !</span>
+                1 semaine pour tout <span>casser !</span>
             </h2>
             <p>
-                Du jeudi 3 au mercredi 9 décembre, chaque jour son défi.
+                Du jeudi 3 au mercredi 9 décembre.
             </p>
         </div>
 
@@ -378,8 +373,8 @@
             <div class="footer-logo">
                 <img src="/images/telethon/logo.png" alt="Téléthon">
                 <div>
-                    <strong>BDH × TÉLÉTHON</strong>
-                    <p>Unis par la solidarité, motivés par l'espoir.</p>
+                    <strong>TÉLÉTHON</strong>
+                    <p>Unis par la solidarité.</p>
                 </div>
             </div>
 
@@ -417,7 +412,9 @@
             const nbPages = Math.ceil(objectifs.length / parPage);
             if (nbPages < 2) return;
 
-            const prochain = objectifs.findIndex(function(li) { return !li.classList.contains('reached'); });
+            const prochain = objectifs.findIndex(function(li) {
+                return !li.classList.contains('reached');
+            });
             let page = Math.floor((prochain === -1 ? objectifs.length - 1 : prochain) / parPage);
             const [precedent, suivant] = nav.querySelectorAll('button');
 
