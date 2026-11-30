@@ -51,33 +51,34 @@
 
                 {{-- ========== QUESTIONS À ÉCRIRE ==========
                      Questions « pour l'ambiance » : leurs réponses (q1, q2, q3...) sont envoyées
-                     mais ni vérifiées ni enregistrées. Remplacer les exemples ci-dessous. --}}
+                     mais ni vérifiées ni enregistrées côté serveur ;
+                     elles sont obligatoires dans le formulaire (attribut required). Remplacer les exemples ci-dessous. --}}
                 <h2>Quelques questions</h2>
 
                 <div class="groupe card">
                     <label class="input_groupe">
-                        <p class="titre">Exemple : quel est ton dessert préféré ?</p>
-                        <select name="q1" class="input">
+                        <p class="titre">* Exemple : quel est ton dessert préféré ?</p>
+                        <select name="q1" class="input" required>
                             <option value="">Choisir une réponse</option>
-                            <option>Les crêpes</option>
-                            <option>Les gaufres</option>
-                            <option>Les bonbons</option>
+                            @foreach (['Les crêpes', 'Les gaufres', 'Les bonbons'] as $reponse)
+                                <option @selected(old('q1') === $reponse)>{{ $reponse }}</option>
+                            @endforeach
                         </select>
                     </label>
 
                     <label class="input_groupe">
-                        <p class="titre">Exemple : plutôt sport ou jeux de société ?</p>
-                        <select name="q2" class="input">
+                        <p class="titre">* Exemple : plutôt sport ou jeux de société ?</p>
+                        <select name="q2" class="input" required>
                             <option value="">Choisir une réponse</option>
-                            <option>Sport</option>
-                            <option>Jeux de société</option>
-                            <option>Les deux !</option>
+                            @foreach (['Sport', 'Jeux de société', 'Les deux !'] as $reponse)
+                                <option @selected(old('q2') === $reponse)>{{ $reponse }}</option>
+                            @endforeach
                         </select>
                     </label>
 
                     <label class="input_groupe">
-                        <p class="titre">Exemple : un mot pour décrire ton énergie du jour ?</p>
-                        <input type="text" name="q3" class="input" maxlength="255" />
+                        <p class="titre">* Exemple : un mot pour décrire ton énergie du jour ?</p>
+                        <input type="text" name="q3" class="input" required maxlength="255" value="{{ old('q3') }}" />
                     </label>
                 </div>
                 {{-- ========== FIN DES QUESTIONS ========== --}}
