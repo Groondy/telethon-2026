@@ -31,8 +31,8 @@
                     @if ($goals->isNotEmpty())
                     <a href="#objectifs">Sub goal</a>
                     @endif
-                    <a href="#evenements">Classement</a>
-                    <a href="#classement">Programme</a>
+                    <a href="#classement">Classement</a>
+                    <a href="#evenements">Programme</a>
                     @if ($admin_telethon ?? "")
                     <a href="/telethon/dashboard">Admin</a>
                     @endif
@@ -58,7 +58,7 @@
                     </h1>
 
                     <p>
-                        Le Téléthon se mobilisent !
+                        Le Téléthon se mobilise !
                         Une semaine de défis, de jeux et d'animations
                         pour une seule mission : faire avancer la recherche.
                     </p>
@@ -337,7 +337,7 @@
         <div class="section-title">
             <span class="section-tag">✦ LE PROGRAMME ✦</span>
             <h2>
-                1 semaine pour tout <span>casser !</span>
+                Une semaine pour tout <span>casser !</span>
             </h2>
             <p>
                 Du jeudi 3 au mercredi 9 décembre.
