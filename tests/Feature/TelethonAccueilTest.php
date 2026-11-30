@@ -122,7 +122,7 @@ class TelethonAccueilTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSeeInOrder(['Jeudi', '03', 'Vendredi', '04', 'Samedi', 'Dimanche', 'Lundi', 'Mardi', 'Mercredi', '09'])
-            ->assertSee('Grande finale')
+            ->assertSee('Fermeture')
             ->assertDontSee('jour aujourdhui', false)
             ->assertDontSee('jour passe', false);
     }
