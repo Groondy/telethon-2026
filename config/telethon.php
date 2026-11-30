@@ -5,7 +5,6 @@ return [
     'tele_cle' => env('TELETHON_TELE_CLE', ''),
 
     // Programme de la semaine sur l'accueil : une entrée par jour (date => activités [heure, titre]).
-    // Activités d'exemple, à remplacer par le vrai programme.
     'programme' => [
         '2026-12-03' => [['20h', "Soirée d'ouverture"]],
         '2026-12-04' => [],
