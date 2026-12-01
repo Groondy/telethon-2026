@@ -929,3 +929,8 @@
         cursor: not-allowed;
     }
 }
+
+// Tableau des points sur la page « Modifier » d'un participant : sans la marge de page du dashboard
+.dashboard-page.points-participant {
+    padding: 0;
+}

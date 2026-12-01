@@ -285,7 +285,10 @@ class TelethonController extends Controller
         // Recherche et filtre du dashboard, pour y revenir au même endroit
         $retour = array_filter($request->only(['search', 'couleur_equipe', 'page']));
 
-        return view('telethon.edit_user', compact('user', 'teams', 'retour'));
+        // Détail des ajouts de points, avec l'admin qui les a faits (NULL avant le suivi des admins)
+        $points = $user->pointsTelethon()->with('admin')->orderByDesc('created_at')->get();
+
+        return view('telethon.edit_user', compact('user', 'teams', 'retour', 'points'));
    }
 
    public function updateUser(Request $request, User $user)

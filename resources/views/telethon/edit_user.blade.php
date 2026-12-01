@@ -2,6 +2,10 @@
 
 @section('titre', 'Modifier ' . $user->prenom . ' ' . $user->nom)
 
+@pushonce('styles')
+    @vite(['resources/css/telethon_admin.scss'])
+@endpushonce
+
 @section('content')
 
     <main id="main-content">
@@ -66,6 +70,34 @@
                     <span>ENREGISTRER</span>
                 </button>
             </form>
+
+            {{-- Détail des points : qui les a ajoutés et quand --}}
+            <h2 style="clear: both; padding-top: 2rem;">Points</h2>
+
+            @if($points->isEmpty())
+                <p class="explication">Aucun point pour le moment.</p>
+            @else
+                <div class="dashboard-page points-participant">
+                    <div class="table-container">
+                        <table class="table-objectifs">
+                            <thead>
+                                <tr><th>Heure</th><th>Points</th><th>Justificatif</th><th>Payé</th><th>Admin</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach($points as $point)
+                                    <tr>
+                                        <td>{{ $point->created_at?->timezone('Europe/Paris')->format('d/m H:i') }}</td>
+                                        <td>{{ $point->nb_points }}</td>
+                                        <td>{{ $point->justificatif }}</td>
+                                        <td>{{ $point->payant ? 'Oui' : 'Non' }}</td>
+                                        <td>{{ $point->admin ? $point->admin->prenom . ' ' . $point->admin->nom : 'inconnu' }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            @endif
 
             <p style="margin-top: 2rem;">
                 <a href="{{ route('telethon.dashboard', $retour) }}" class="couleur">
