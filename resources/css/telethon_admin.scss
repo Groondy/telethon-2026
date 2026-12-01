@@ -934,3 +934,16 @@
 .dashboard-page.points-participant {
     padding: 0;
 }
+
+// Repère des comptes « Téléthon » et « Équipe … » dans la liste des participants
+.badge-special {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: #ede9fe;
+    color: #5b21b6;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}

@@ -16,6 +16,9 @@
                 {{ $user->prenom }} {{ $user->nom }} — {{ $user->email }}
             </p>
 
+            @if ($user->compte_special)
+            <p class="explication"><strong>Compte spécial</strong> : il ne peut être ni modifié ni supprimé. Ses points comptent pour la cagnotte{{ $user->team ? ' et pour l\'équipe ' . $user->team->label : '' }}, mais il n'apparaît pas dans le classement individuel.</p>
+            @else
             <form method="POST" action="{{ route('users.update', $user->uid) }}">
                 @csrf
 
@@ -70,6 +73,7 @@
                     <span>ENREGISTRER</span>
                 </button>
             </form>
+            @endif
 
             {{-- Détail des points : qui les a ajoutés et quand --}}
             <h2 style="clear: both; padding-top: 2rem;">Points</h2>

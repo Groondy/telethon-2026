@@ -69,6 +69,7 @@ class User extends Authenticatable
             'date_naissance' => 'date',
             'certifier' => 'boolean',
             'RGPD' => 'boolean',
+            'compte_special' => 'boolean',
             'password' => 'hashed',
         ];
     }
@@ -131,6 +132,12 @@ class User extends Authenticatable
             'user_uid',
             'entite_uid'
         );
+    }
+
+    // Téléthon : joueurs = participants classés (sans les comptes spéciaux, voir ComptesSpeciaux)
+    public function scopeJoueurs(Builder $query): Builder
+    {
+        return $query->participants()->where('compte_special', false);
     }
 
     // Téléthon : participants = tous les utilisateurs sauf les organisateurs (rôle sur l'entité "telethon")

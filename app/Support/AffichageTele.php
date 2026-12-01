@@ -48,7 +48,7 @@ class AffichageTele
             ->all();
 
         $top10 = $participants
-            ->filter(fn (User $user) => $points($user) > 0)
+            ->filter(fn (User $user) => !$user->compte_special && $points($user) > 0)
             ->sort(fn (User $a, User $b) => [$points($b), $a->nom, $a->prenom] <=> [$points($a), $b->nom, $b->prenom])
             ->take(10)
             ->map(fn (User $user) => [
@@ -92,6 +92,10 @@ class AffichageTele
     /** « Prénom N. » : assez pour se reconnaître, sans afficher le nom complet en grand. */
     private static function nomCourt(User $user): string
     {
+        if ($user->compte_special) {
+            return trim($user->prenom . ' ' . $user->nom); // « Téléthon », « Équipe Lepers »
+        }
+
         $initiale = mb_strtoupper(mb_substr(trim((string) $user->nom), 0, 1));
 
         return trim($user->prenom) . ($initiale !== '' ? ' ' . $initiale . '.' : '');

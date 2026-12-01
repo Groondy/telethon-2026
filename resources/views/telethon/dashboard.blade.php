@@ -168,7 +168,7 @@
 
                         <tr>
 
-                            <td>{{ $user->prenom }}</td>
+                            <td>{{ $user->prenom }}@if($user->compte_special) <span class="badge-special">Compte spécial</span>@endif</td>
 
                             <td>{{ $user->nom }}</td>
 
@@ -213,7 +213,8 @@
                                         Ajouter des points
                                     </button>
 
-                                    {{-- Ouvre le cadre de suppression (deux confirmations, script plus bas) --}}
+                                    {{-- Ouvre le cadre de suppression (deux confirmations, script plus bas) ; jamais pour un compte spécial --}}
+                                    @unless($user->compte_special)
                                     <button
                                         type="button"
                                         class="btn btn-sm btn-danger open-suppression"
@@ -223,6 +224,7 @@
                                     >
                                         Supprimer
                                     </button>
+                                    @endunless
 
 
                                 </div>

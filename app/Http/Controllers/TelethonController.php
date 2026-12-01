@@ -57,6 +57,7 @@ class TelethonController extends Controller
 
         // Pagination
         $users = $query
+            ->orderByDesc('compte_special') // comptes spéciaux en tête
             ->orderBy('nom')
             ->paginate(20);
 
@@ -125,7 +126,7 @@ class TelethonController extends Controller
      */
     private function classementIndividuel(Request $request): LengthAwarePaginator
     {
-        $joueurs = User::participants()->with('team')->withSum('pointsTelethon', 'nb_points')->get()
+        $joueurs = User::joueurs()->with('team')->withSum('pointsTelethon', 'nb_points')->get()
             ->sortBy([['points_telethon_sum_nb_points', 'desc'], ['nom', 'asc'], ['prenom', 'asc']])
             ->values();
 
@@ -299,6 +300,11 @@ class TelethonController extends Controller
 
         $admin_telethon = $user2->organizerWithinEntities()->where("uid","telethon")->firstOrFail();
 
+       $retour = array_filter($request->only(['search', 'couleur_equipe', 'page']));
+       if ($user->compte_special) {
+           return redirect()->route('telethon.dashboard', $retour)->with('error', 'Un compte spécial ne peut pas être modifié.');
+       }
+
        // Validation (équipe vide = aucune équipe ; contact facultatif pour les anciens comptes)
        $validated = $request->validate(
            InscriptionParticipant::regles(contactObligatoire: false) + ['team_uid' => ['nullable', 'exists:teams,uid']],
@@ -328,8 +334,6 @@ class TelethonController extends Controller
            Historique::noter('participant.modification', $nomAvant . ' — ' . implode(' ; ', $changements));
        }
 
-       $retour = array_filter($request->only(['search', 'couleur_equipe', 'page']));
-
        return redirect()
            ->route('telethon.dashboard', $retour)
            ->with('success', $user->prenom . ' ' . $user->nom . ' a été modifié(e).');
@@ -354,6 +358,9 @@ class TelethonController extends Controller
 
        // Seuls les participants peuvent être supprimés d'ici, jamais un admin
        if (!User::participants()->whereKey($user->getKey())->exists()) abort(404);
+       if ($user->compte_special) {
+           return back()->with('error', 'Un compte spécial ne peut pas être supprimé.');
+       }
 
        $request->validateWithBag('suppression', [
            'confirmation' => ['required', 'in:SUPPRIMER'],
