@@ -16,7 +16,6 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class TelethonController extends Controller
@@ -397,35 +396,37 @@ class TelethonController extends Controller
     // Chaque ajout de points garde sa propre copie (points, payant) : modifier ou supprimer
     // un article ne change ni les points ni l'argent déjà gagnés.
 
-    // Article payant : points = prix × 100 (100 points = 1 €). Prix 0 = activité : points saisis.
+    // Un seul champ « valeur » selon le type : article = prix en € (points = prix × 100),
+    // activité = points (prix 0, pas d'argent).
     private function validerArticle(Request $request): array
     {
+        $activite = $request->input('type') === 'activite';
+
         $valide = $request->validateWithBag('articles', [
             'nom' => ['required', 'string', 'max:50'],
-            'prix' => ['required', 'numeric', 'min:0', 'max:10000', 'decimal:0,2'],
-            // Exigés seulement pour une activité (« 0 », « 0.00 »…) ; ignorés pour un article payant
-            'points' => [Rule::excludeIf(fn () => (float) $request->input('prix') > 0), 'required', 'integer', 'min:1', 'max:1000000'],
+            'type' => ['required', 'in:article,activite'],
+            'valeur' => $activite
+                ? ['required', 'integer', 'min:1', 'max:1000000']
+                : ['required', 'numeric', 'min:0.01', 'max:10000', 'decimal:0,2'],
         ], [
-            'nom.required' => 'Le nom de l\'article est obligatoire.',
+            'nom.required' => 'Le nom est obligatoire.',
             'nom.max' => 'Le nom ne doit pas dépasser 50 caractères.',
-            'prix.required' => 'Le prix est obligatoire (0 pour une activité).',
-            'prix.numeric' => 'Le prix doit être un nombre.',
-            'prix.min' => 'Le prix ne peut pas être négatif.',
-            'prix.max' => 'Le prix est trop grand.',
-            'prix.decimal' => 'Le prix a au plus deux décimales (centimes).',
-            'points.required' => 'Une activité (prix 0) doit rapporter des points.',
-            'points.integer' => 'Les points doivent être un nombre entier.',
-            'points.min' => 'Une activité doit rapporter au moins 1 point.',
-            'points.max' => 'Le nombre de points est trop grand.',
+            'type.*' => 'Choisissez « Article » ou « Activité ».',
+            'valeur.required' => $activite ? 'Indiquez les points de l\'activité.' : 'Indiquez le prix de l\'article.',
+            'valeur.integer' => 'Les points doivent être un nombre entier.',
+            'valeur.numeric' => 'Le prix doit être un nombre.',
+            'valeur.min' => $activite ? 'Une activité rapporte au moins 1 point.' : 'Le prix doit être d\'au moins 0,01 € (sinon, c\'est une activité).',
+            'valeur.max' => $activite ? 'Le nombre de points est trop grand.' : 'Le prix est trop grand.',
+            'valeur.decimal' => 'Le prix a au plus deux décimales (centimes).',
         ]);
 
-        $prix = round((float) $valide['prix'], 2);
+        if ($activite) {
+            return ['label' => $valide['nom'], 'prix' => '0', 'value' => (string) (int) $valide['valeur']];
+        }
 
-        return [
-            'label' => $valide['nom'],
-            'prix' => (string) $prix,
-            'value' => (string) ($prix > 0 ? (int) round($prix * 100) : (int) $valide['points']),
-        ];
+        $prix = round((float) $valide['valeur'], 2);
+
+        return ['label' => $valide['nom'], 'prix' => (string) $prix, 'value' => (string) (int) round($prix * 100)];
     }
 
     public function ajouterArticle(Request $request)

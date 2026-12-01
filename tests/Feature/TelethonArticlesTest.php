@@ -11,7 +11,7 @@ use Tests\Feature\Concerns\TelethonFixtures;
 use Tests\TestCase;
 
 // Articles vendus et activités, gérés depuis le dashboard.
-// Article payant : points = prix × 100 (100 points = 1 €). Prix 0 = activité, points saisis.
+// Un seul champ « valeur » : le prix en € pour un article (points = prix × 100), les points pour une activité (prix 0).
 class TelethonArticlesTest extends TestCase
 {
     use RefreshDatabase, TelethonFixtures;
@@ -38,7 +38,7 @@ class TelethonArticlesTest extends TestCase
     public function test_un_article_payant_prend_prix_fois_100_points(): void
     {
         $this->actingAs($this->admin)
-            ->post(route('articles.store'), ['nom' => 'Affiche', 'prix' => '2.5', 'points' => '7'])
+            ->post(route('articles.store'), ['nom' => 'Affiche', 'type' => 'article', 'valeur' => '2.5'])
             ->assertRedirect(route('telethon.dashboard') . '#articles')
             ->assertSessionHas('success');
 
@@ -48,7 +48,7 @@ class TelethonArticlesTest extends TestCase
     public function test_une_activite_garde_ses_points(): void
     {
         $this->actingAs($this->admin)
-            ->post(route('articles.store'), ['nom' => 'Tournoi', 'prix' => '0', 'points' => '300'])
+            ->post(route('articles.store'), ['nom' => 'Tournoi', 'type' => 'activite', 'valeur' => '300'])
             ->assertSessionHas('success');
 
         $this->assertDatabaseHas('item_ventes', ['label' => 'Tournoi', 'prix' => '0', 'value' => '300']);
@@ -57,18 +57,22 @@ class TelethonArticlesTest extends TestCase
     public function test_validation(): void
     {
         $this->actingAs($this->admin)->from('/telethon/dashboard')
-            ->post(route('articles.store'), ['nom' => '', 'prix' => '-1'])
-            ->assertSessionHasErrorsIn('articles', ['nom', 'prix']);
+            ->post(route('articles.store'), ['nom' => '', 'type' => 'autre', 'valeur' => '1'])
+            ->assertSessionHasErrorsIn('articles', ['nom', 'type']);
 
-        // Activité sans points
-        $this->actingAs($this->admin)->from('/telethon/dashboard')
-            ->post(route('articles.store'), ['nom' => 'Tournoi', 'prix' => '0', 'points' => ''])
-            ->assertSessionHasErrorsIn('articles', ['points']);
+        // Article gratuit ou plus de deux décimales
+        foreach (['0', '-1', '1.234', ''] as $prix) {
+            $this->actingAs($this->admin)->from('/telethon/dashboard')
+                ->post(route('articles.store'), ['nom' => 'Affiche', 'type' => 'article', 'valeur' => $prix])
+                ->assertSessionHasErrorsIn('articles', ['valeur']);
+        }
 
-        // Plus de deux décimales
-        $this->actingAs($this->admin)->from('/telethon/dashboard')
-            ->post(route('articles.store'), ['nom' => 'Affiche', 'prix' => '1.234'])
-            ->assertSessionHasErrorsIn('articles', ['prix']);
+        // Activité sans points ou avec des points à virgule
+        foreach (['', '0', '2.5'] as $points) {
+            $this->actingAs($this->admin)->from('/telethon/dashboard')
+                ->post(route('articles.store'), ['nom' => 'Tournoi', 'type' => 'activite', 'valeur' => $points])
+                ->assertSessionHasErrorsIn('articles', ['valeur']);
+        }
 
         $this->assertSame(0, Item_ventes::count());
     }
@@ -81,7 +85,7 @@ class TelethonArticlesTest extends TestCase
         $this->actingAs($this->admin)->post(route('users.addPoints', $a->uid), ['item' => $affiche->uid]);
 
         $this->actingAs($this->admin)
-            ->post(route('articles.update', $affiche), ['nom' => 'Grande affiche', 'prix' => '2'])
+            ->post(route('articles.update', $affiche), ['nom' => 'Grande affiche', 'type' => 'article', 'valeur' => '2'])
             ->assertRedirect(route('telethon.dashboard') . '#articles');
 
         $this->assertSame(['Grande affiche', '200', '2'], [$affiche->fresh()->label, $affiche->fresh()->value, $affiche->fresh()->prix]);
@@ -112,7 +116,7 @@ class TelethonArticlesTest extends TestCase
     {
         $affiche = Item_ventes::create(['label' => 'Affiche', 'value' => '100', 'prix' => '1']);
         $participant = User::factory()->create();
-        $donnees = ['nom' => 'X', 'prix' => '1'];
+        $donnees = ['nom' => 'X', 'type' => 'article', 'valeur' => '1'];
 
         $this->actingAs($participant)->post(route('articles.store'), $donnees)->assertNotFound();
         $this->actingAs($participant)->post(route('articles.update', $affiche), $donnees)->assertNotFound();

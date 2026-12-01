@@ -331,7 +331,7 @@
         </section>
 
         {{-- Articles vendus et activités : boutons du cadre « Ajouter des points ».
-             Payant : points = prix × 100. Prix 0 = activité : points saisis.
+             Une seule case selon le type : prix en € pour un article (points = prix × 100), points pour une activité.
              Les modifier ou les supprimer ne change pas les points déjà gagnés. --}}
         <section id="articles" class="objectifs-section articles-section">
 
@@ -339,7 +339,7 @@
                 <h2>Articles et activités</h2>
             </div>
 
-            <p class="articles-aide">Article payant : 100 points par euro, calculés tout seuls. Prix 0 = activité : indiquez les points.
+            <p class="articles-aide">Article : indiquez son prix, il rapporte 100 points par euro. Activité : indiquez ses points (pas d'argent).
                 Modifier ou supprimer un article ne change pas les points ni l'argent déjà gagnés.</p>
 
             @if($errors->articles->any())
@@ -354,10 +354,12 @@
                 @csrf
                 <input type="text" name="nom" class="form-control" placeholder="Nom (ex. Affiche)"
                     required maxlength="50" value="{{ old('nom') }}">
-                <input type="number" name="prix" class="form-control" placeholder="Prix en €"
-                    required min="0" step="0.01" value="{{ old('prix') }}">
-                <input type="number" name="points" class="form-control" placeholder="Points (activité)"
-                    min="1" step="1" value="{{ old('points') }}">
+                <select name="type" class="form-control article-type" aria-label="Type">
+                    <option value="article">Article (€)</option>
+                    <option value="activite" @selected(old('type') === 'activite')>Activité (points)</option>
+                </select>
+                <input type="number" name="valeur" class="form-control article-valeur"
+                    required value="{{ old('valeur') }}">
                 <button type="submit" class="btn btn-success">Ajouter</button>
             </form>
 
@@ -367,7 +369,7 @@
                 <div class="table-container">
                     <table class="table-objectifs">
                         <thead>
-                            <tr><th>Nom</th><th>Prix (€)</th><th>Points</th><th>Actions</th></tr>
+                            <tr><th>Nom</th><th>Type</th><th>Prix ou points</th><th>Actions</th></tr>
                         </thead>
                         <tbody>
                             @foreach($item_ventes as $article)
@@ -376,14 +378,16 @@
                                         <input type="text" name="nom" form="article-{{ $article->uid }}" class="form-control"
                                             required maxlength="50" value="{{ $article->label }}" aria-label="Nom">
                                     </td>
+                                    @php($activite = (float) $article->prix <= 0)
                                     <td>
-                                        <input type="number" name="prix" form="article-{{ $article->uid }}" class="form-control"
-                                            required min="0" step="0.01" value="{{ $article->prix }}" aria-label="Prix en €">
+                                        <select name="type" form="article-{{ $article->uid }}" class="form-control article-type" aria-label="Type">
+                                            <option value="article">Article (€)</option>
+                                            <option value="activite" @selected($activite)>Activité (points)</option>
+                                        </select>
                                     </td>
                                     <td>
-                                        {{-- Pris en compte seulement pour une activité (prix 0) --}}
-                                        <input type="number" name="points" form="article-{{ $article->uid }}" class="form-control"
-                                            min="1" step="1" value="{{ $article->value }}" aria-label="Points (activité)">
+                                        <input type="number" name="valeur" form="article-{{ $article->uid }}" class="form-control article-valeur"
+                                            required value="{{ $activite ? $article->value : $article->prix }}">
                                     </td>
                                     <td class="objectif-actions">
                                         <form id="article-{{ $article->uid }}" method="POST" action="{{ route('articles.update', $article) }}">
@@ -567,6 +571,20 @@
             });
             dialog.querySelector('.points-manuel').reset();
             dialog.showModal();
+        });
+
+        // ---------- Articles : la case unique devient « Prix en € » ou « Points » selon le type ----------
+        function majValeur(select) {
+            const valeur = select.closest('form, tr').querySelector('.article-valeur');
+            const activite = select.value === 'activite';
+            valeur.placeholder = activite ? 'Points' : 'Prix en €';
+            valeur.setAttribute('aria-label', valeur.placeholder);
+            valeur.step = activite ? '1' : '0.01';
+            valeur.min = activite ? '1' : '0.01';
+        }
+        document.querySelectorAll('.article-type').forEach(function (select) {
+            majValeur(select);
+            select.addEventListener('change', function () { majValeur(select); });
         });
 
         // ---------- Recherche dynamique ----------
