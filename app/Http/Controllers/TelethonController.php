@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use App\Support\Historique;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -189,13 +190,18 @@ class TelethonController extends Controller
            'somme' => ['required', 'integer'],
        ]);
 
+       $avant = Donation::first()?->amount;
+
        foreach(Donation::all() as $don){
         $don->delete();
        }
-       // Ajouter les points
        Donation::create([
             "amount"=>$validated["somme"]
         ])->save();
+
+       if ((float) $avant !== (float) $validated['somme']) {
+           Historique::noter('dons.modification', 'Total des dons : ' . Historique::euros($avant) . ' → ' . Historique::euros($validated['somme']));
+       }
 
 
        return back()
@@ -231,7 +237,11 @@ class TelethonController extends Controller
            'nb_points' => $points,
            'justificatif' => $justificatif,
            'payant' => $payant,
+           'admin_uid' => Auth::id(),
        ]);
+
+       Historique::noter('points.ajout', $points . ' point(s) à ' . $user->prenom . ' ' . $user->nom . ' — ' . $justificatif . ', '
+           . ($payant ? 'payé (' . Historique::euros($points / 100) . ')' : 'sans argent'));
 
        return back()
            ->with('success', $points . ' point(s) ajouté(s) à ' . $user->prenom . ' ' . $user->nom
@@ -255,6 +265,8 @@ class TelethonController extends Controller
        } catch (ValidationException $e) {
            throw $e->errorBag('ajout');
        }
+
+       Historique::noter('participant.ajout', $membre->prenom . ' ' . $membre->nom . ' ajouté(e) dans l\'équipe ' . $membre->team->label);
 
        return back()
            ->with('success', $membre->prenom . ' ' . $membre->nom . ' a été ajouté(e) dans l\'équipe ' . $membre->team->label . '.');
@@ -291,6 +303,10 @@ class TelethonController extends Controller
        );
        InscriptionParticipant::verifierDoublon($validated['prenom'], $validated['nom'], ignorer: $user);
 
+       // État avant modification, pour l'historique
+       $nomAvant = $user->prenom . ' ' . $user->nom;
+       $avant = $this->champsHistorique($user);
+
        $user->prenom = $validated['prenom'];
        $user->nom = $validated['nom'];
        $user->team_uid = $validated['team_uid'] ?? null;
@@ -299,11 +315,32 @@ class TelethonController extends Controller
        }
        $user->save();
 
+       $changements = [];
+       foreach ($this->champsHistorique($user) as $champ => $valeur) {
+           if ($valeur !== $avant[$champ]) {
+               $changements[] = $champ . ' : « ' . $avant[$champ] . ' » → « ' . $valeur . ' »';
+           }
+       }
+       if ($changements) {
+           Historique::noter('participant.modification', $nomAvant . ' — ' . implode(' ; ', $changements));
+       }
+
        $retour = array_filter($request->only(['search', 'couleur_equipe', 'page']));
 
        return redirect()
            ->route('telethon.dashboard', $retour)
            ->with('success', $user->prenom . ' ' . $user->nom . ' a été modifié(e).');
+   }
+
+   // Champs suivis par l'historique quand un admin modifie un participant
+   private function champsHistorique(User $user): array
+   {
+       return [
+           'prénom' => (string) $user->prenom,
+           'nom' => (string) $user->nom,
+           'contact' => (string) $user->contact,
+           'équipe' => $user->team_uid ? (Team::find($user->team_uid)?->label ?? 'aucune') : 'aucune',
+       ];
    }
 
    // Suppression définitive d'un participant (ses points partent avec lui, cascade en base).
@@ -323,7 +360,12 @@ class TelethonController extends Controller
 
        $userName = $user->prenom . ' ' . $user->nom;
 
+       $equipe = $user->team->label ?? 'aucune';
+       $total = (int) $user->pointsTelethon()->sum('nb_points');
+
        $user->delete();
+
+       Historique::noter('participant.suppression', $userName . ' supprimé(e) — équipe ' . $equipe . ', ' . $total . ' point(s)');
 
        return back()->with('success', 'Le participant ' . $userName . ' a été supprimé.');
    }
@@ -353,12 +395,18 @@ class TelethonController extends Controller
         ]);
     }
 
+    private function decrireObjectif(string $titre, int|string $somme): string
+    {
+        return '« ' . $titre . ' » (' . Historique::euros($somme) . ')';
+    }
+
     public function ajouterObjectif(Request $request)
     {
         $this->verifierAdmin();
         $valide = $this->validerObjectif($request);
 
         Goal::create(['title' => $valide['titre'], 'somme' => $valide['somme']]);
+        Historique::noter('objectif.ajout', 'Objectif ' . $this->decrireObjectif($valide['titre'], $valide['somme']));
 
         return redirect(route('telethon.dashboard') . '#objectifs')
             ->with('success', 'Objectif « ' . $valide['titre'] . ' » ajouté.');
@@ -369,7 +417,13 @@ class TelethonController extends Controller
         $this->verifierAdmin();
         $valide = $this->validerObjectif($request);
 
+        $avant = $this->decrireObjectif($goal->title, $goal->somme);
         $goal->update(['title' => $valide['titre'], 'somme' => $valide['somme']]);
+        $apres = $this->decrireObjectif($goal->title, $goal->somme);
+
+        if ($avant !== $apres) {
+            Historique::noter('objectif.modification', 'Objectif ' . $avant . ' → ' . $apres);
+        }
 
         return redirect(route('telethon.dashboard') . '#objectifs')
             ->with('success', 'Objectif « ' . $valide['titre'] . ' » modifié.');
@@ -379,6 +433,7 @@ class TelethonController extends Controller
     {
         $this->verifierAdmin();
         $goal->delete();
+        Historique::noter('objectif.suppression', 'Objectif ' . $this->decrireObjectif($goal->title, $goal->somme));
 
         return redirect(route('telethon.dashboard') . '#objectifs')
             ->with('success', 'Objectif « ' . $goal->title . ' » supprimé.');
@@ -421,10 +476,19 @@ class TelethonController extends Controller
         return ['label' => $valide['nom'], 'prix' => (string) $prix, 'value' => (string) (int) round($prix * 100)];
     }
 
+    // « Crêpe » (1,50 €) pour un article, « Karaoké » (20 points) pour une activité
+    private function decrireArticle(Item_ventes $article): string
+    {
+        $valeur = (float) $article->prix > 0 ? Historique::euros($article->prix) : $article->value . ' points';
+
+        return '« ' . $article->label . ' » (' . $valeur . ')';
+    }
+
     public function ajouterArticle(Request $request)
     {
         $this->verifierAdmin();
         $article = Item_ventes::create($this->validerArticle($request));
+        Historique::noter('article.ajout', 'Article ' . $this->decrireArticle($article));
 
         return redirect(route('telethon.dashboard') . '#articles')
             ->with('success', 'Article « ' . $article->label . ' » ajouté.');
@@ -433,7 +497,14 @@ class TelethonController extends Controller
     public function modifierArticle(Request $request, Item_ventes $article)
     {
         $this->verifierAdmin();
-        $article->update($this->validerArticle($request));
+        $valide = $this->validerArticle($request);
+        $avant = $this->decrireArticle($article);
+        $article->update($valide);
+        $apres = $this->decrireArticle($article);
+
+        if ($avant !== $apres) {
+            Historique::noter('article.modification', 'Article ' . $avant . ' → ' . $apres);
+        }
 
         return redirect(route('telethon.dashboard') . '#articles')
             ->with('success', 'Article « ' . $article->label . ' » modifié. Les points déjà gagnés ne changent pas.');
@@ -443,6 +514,7 @@ class TelethonController extends Controller
     {
         $this->verifierAdmin();
         $article->delete();
+        Historique::noter('article.suppression', 'Article ' . $this->decrireArticle($article));
 
         return redirect(route('telethon.dashboard') . '#articles')
             ->with('success', 'Article « ' . $article->label . ' » supprimé. Les points déjà gagnés ne changent pas.');
