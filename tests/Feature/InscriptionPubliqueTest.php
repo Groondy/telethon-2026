@@ -17,7 +17,7 @@ class InscriptionPubliqueTest extends TestCase
         return $this->from('/inscription')->post('/inscription', $donnees + [
             'prenom' => 'Victor',
             'nom' => 'Pages',
-            'num_tel' => '+33 6 12 34 56 78',
+            'contact' => '06 12 34 56 78',
             'q1' => 'Le chocolat',  // question décorative : ignorée
             'accept_cgu' => '1',
         ]);
@@ -27,7 +27,8 @@ class InscriptionPubliqueTest extends TestCase
     {
         $this->get('/inscription')
             ->assertOk()
-            ->assertSee('name="num_tel"', false)
+            ->assertSee('name="contact"', false)
+            ->assertSee('Comment te contacter ?')
             ->assertSee('name="q1"', false)              // bloc de questions présent
             ->assertSee('disabled = true', false);       // anti double envoi (Review Focus 2)
     }
@@ -38,7 +39,7 @@ class InscriptionPubliqueTest extends TestCase
 
         $reponse = $this->inscrire()->assertRedirect(route('inscription.resultat'));
 
-        $participant = User::where('num_tel', '0612345678')->firstOrFail();
+        $participant = User::where('contact', '06 12 34 56 78')->firstOrFail();
         $this->assertNull($participant->email);
         $this->assertNotNull($participant->team_uid);
         $reponse->assertCookie(InscriptionController::COOKIE, $participant->uid);
@@ -48,7 +49,7 @@ class InscriptionPubliqueTest extends TestCase
     {
         $this->creerEquipes();
         $this->inscrire();
-        $participant = User::where('num_tel', '0612345678')->firstOrFail();
+        $participant = User::where('contact', '06 12 34 56 78')->firstOrFail();
 
         $this->withCookie(InscriptionController::COOKIE, $participant->uid)
             ->get('/inscription/resultat')
@@ -61,7 +62,7 @@ class InscriptionPubliqueTest extends TestCase
     {
         $this->creerEquipes();
         $this->inscrire();
-        $participant = User::where('num_tel', '0612345678')->firstOrFail();
+        $participant = User::where('contact', '06 12 34 56 78')->firstOrFail();
 
         $this->withCookie(InscriptionController::COOKIE, $participant->uid)
             ->get('/inscription')
@@ -89,26 +90,45 @@ class InscriptionPubliqueTest extends TestCase
             ->assertSee('annoncée');
     }
 
-    public function test_numero_invalide_refuse(): void
+    public function test_un_e_mail_est_accepte_comme_contact(): void
     {
         $this->creerEquipes();
 
-        $this->inscrire(['num_tel' => '12 34'])
+        $this->inscrire(['contact' => 'victor.pages@mail.fr'])->assertSessionHasNoErrors();
+
+        $this->assertSame('victor.pages@mail.fr', User::firstOrFail()->contact);
+    }
+
+    public function test_contact_obligatoire(): void
+    {
+        $this->creerEquipes();
+
+        $this->inscrire(['contact' => ''])
             ->assertRedirect('/inscription')
-            ->assertSessionHasErrors('num_tel');
+            ->assertSessionHasErrors('contact');
 
         $this->assertSame(0, User::count());
     }
 
-    public function test_doublon_refuse_meme_tape_autrement(): void
+    public function test_meme_prenom_et_nom_refuse_meme_tape_autrement(): void
     {
         $this->creerEquipes();
         $this->inscrire();
 
-        $this->inscrire(['num_tel' => '06.12.34.56.78', 'prenom' => 'Autre'])
-            ->assertSessionHasErrors(['num_tel' => 'ce numéro est déjà inscrit.']);
+        $this->inscrire(['prenom' => 'VICTOR', 'nom' => 'pages', 'contact' => 'autre@mail.fr'])
+            ->assertSessionHasErrors(['nom' => 'une personne avec ce prénom et ce nom est déjà inscrite.']);
 
         $this->assertSame(1, User::count());
+    }
+
+    public function test_meme_contact_avec_un_autre_nom_accepte(): void
+    {
+        $this->creerEquipes();
+        $this->inscrire();
+
+        $this->inscrire(['prenom' => 'Louise'])->assertSessionHasNoErrors();
+
+        $this->assertSame(2, User::count());
     }
 
     public function test_cgu_obligatoires(): void

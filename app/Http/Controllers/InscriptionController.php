@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Support\InscriptionParticipant;
-use App\Support\Telephone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 
@@ -26,8 +25,6 @@ class InscriptionController extends Controller
 
     public function enregistrer(Request $request)
     {
-        $request->merge(['num_tel' => Telephone::normaliser($request->input('num_tel'))]);
-
         // Les réponses aux questions (q1, q2...) ne sont ni validées ni enregistrées
         $valide = $request->validate(
             InscriptionParticipant::regles() + ['accept_cgu' => ['accepted']],

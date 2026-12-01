@@ -112,9 +112,9 @@ class TelethonRechercheClassementTest extends TestCase
         $this->assertStringNotContainsString('Victor Hugo', $zone);
     }
 
-    public function test_la_recherche_ne_trouve_ni_les_admins_ni_les_telephones(): void
+    public function test_la_recherche_ne_trouve_ni_les_admins_ni_les_contacts(): void
     {
-        $this->participant('Victor', 'Pages', 10, ['num_tel' => '0612345678']);
+        $this->participant('Victor', 'Pages', 10, ['contact' => '0612345678']);
 
         $this->assertStringContainsString('Personne', $this->classement('/?recherche=Ada'));
         $this->assertStringContainsString('Personne', $this->classement('/?recherche=0612'));

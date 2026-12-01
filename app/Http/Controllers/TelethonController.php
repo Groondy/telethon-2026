@@ -10,7 +10,6 @@ use App\Models\Team;
 use App\Models\User;
 use App\Support\AffichageTele;
 use App\Support\InscriptionParticipant;
-use App\Support\Telephone;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
@@ -47,13 +46,11 @@ class TelethonController extends Controller
 
         // Recherche par nom ou prénom
         if (!empty($search)) {
-            $chiffres = preg_replace('/\D/', '', $search); // "06 12" cherche aussi "0612" dans les numéros
-            $query->where(function ($q) use ($search, $chiffres) {
+            $sansEspaces = str_replace(' ', '', $search); // "06 12" et "0612" trouvent le contact "06 12 34 56 78"
+            $query->where(function ($q) use ($search, $sansEspaces) {
                 $q->where('prenom', 'like', '%' . $search . '%')
-                  ->orWhere('nom', 'like', '%' . $search . '%');
-                if ($chiffres !== '') {
-                    $q->orWhere('num_tel', 'like', '%' . $chiffres . '%');
-                }
+                  ->orWhere('nom', 'like', '%' . $search . '%')
+                  ->orWhereRaw("REPLACE(contact, ' ', '') like ?", ['%' . $sansEspaces . '%']);
             });
         }
 
@@ -250,8 +247,6 @@ class TelethonController extends Controller
 
         $admin_telethon = $user2->organizerWithinEntities()->where("uid","telethon")->firstOrFail();
 
-       $request->merge(['num_tel' => Telephone::normaliser($request->input('num_tel'))]);
-
        // Sac d'erreurs "ajout" : le dashboard rouvre le cadre avec les erreurs et la saisie
        $valide = $request->validateWithBag('ajout', InscriptionParticipant::regles(), InscriptionParticipant::messages());
 
@@ -289,21 +284,18 @@ class TelethonController extends Controller
 
         $admin_telethon = $user2->organizerWithinEntities()->where("uid","telethon")->firstOrFail();
 
-       if ($request->exists('num_tel')) {
-           $request->merge(['num_tel' => Telephone::normaliser($request->input('num_tel'))]);
-       }
-
-       // Validation (équipe vide = aucune équipe ; téléphone facultatif pour les anciens comptes, son propre numéro est accepté)
+       // Validation (équipe vide = aucune équipe ; contact facultatif pour les anciens comptes)
        $validated = $request->validate(
-           InscriptionParticipant::regles($user, telephoneObligatoire: false) + ['team_uid' => ['nullable', 'exists:teams,uid']],
+           InscriptionParticipant::regles(contactObligatoire: false) + ['team_uid' => ['nullable', 'exists:teams,uid']],
            InscriptionParticipant::messages() + ['team_uid.exists' => "l'équipe choisie n'existe pas."]
        );
+       InscriptionParticipant::verifierDoublon($validated['prenom'], $validated['nom'], ignorer: $user);
 
        $user->prenom = $validated['prenom'];
        $user->nom = $validated['nom'];
        $user->team_uid = $validated['team_uid'] ?? null;
-       if (array_key_exists('num_tel', $validated)) {
-           $user->num_tel = $validated['num_tel'];
+       if (array_key_exists('contact', $validated)) {
+           $user->contact = $validated['contact'];
        }
        $user->save();
 

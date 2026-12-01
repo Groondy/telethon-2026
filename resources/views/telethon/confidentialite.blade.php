@@ -34,7 +34,7 @@
             <p><strong>Participants</strong></p>
             <ul>
                 <li>prénom et nom ;</li>
-                <li>numéro de téléphone ;</li>
+                <li>moyen de contact laissé par le participant (numéro de téléphone ou adresse électronique, par exemple) ;</li>
                 <li>équipe attribuée ;</li>
                 <li>points gagnés, avec pour chaque ajout sa date, son origine (article, activité ou ajout manuel) et s'il correspond à une somme d'argent.</li>
             </ul>
@@ -51,7 +51,7 @@
             </ul>
             <p>
                 Aucune donnée bancaire n'est collectée : les paiements se font sur place. Le site ne demande ni
-                adresse électronique, ni date de naissance, ni photo aux participants.
+                date de naissance, ni photo aux participants.
             </p>
 
             <h2>3. Pourquoi ces données sont utilisées</h2>
@@ -63,12 +63,12 @@
                     <tbody>
                         <tr>
                             <td>Participer à l'événement : inscription, équipe, points</td>
-                            <td>Prénom, nom, téléphone, équipe, points</td>
+                            <td>Prénom, nom, contact, équipe, points</td>
                             <td>Exécution du service demandé par le participant</td>
                         </tr>
                         <tr>
-                            <td>Retrouver un participant sur un stand et éviter les inscriptions en double</td>
-                            <td>Téléphone</td>
+                            <td>Retrouver ou recontacter un participant pendant l'événement</td>
+                            <td>Contact</td>
                             <td>Exécution du service demandé</td>
                         </tr>
                         <tr>
@@ -95,7 +95,7 @@
                 </table>
             </div>
             <p>
-                Le numéro de téléphone n'est utilisé pour aucune autre finalité : pas de prospection, pas de
+                Le moyen de contact n'est utilisé pour aucune autre finalité : pas de prospection, pas de
                 messages publicitaires, pas de transmission à des tiers.
             </p>
 
@@ -105,11 +105,11 @@
                 <li><strong>Écran diffusé pendant l'événement</strong> : prénom, initiale du nom, équipe et points.</li>
                 <li><strong>Classement des équipes</strong> : nom et points de chaque équipe.</li>
             </ul>
-            <p>Le numéro de téléphone n'est jamais affiché publiquement.</p>
+            <p>Le moyen de contact n'est jamais affiché publiquement.</p>
 
             <h2>5. Qui a accès aux données</h2>
             <ul>
-                <li><strong>Les organisateurs du BDH habilités</strong>, depuis l'espace organisateurs : prénom, nom, téléphone, équipe et points des participants.</li>
+                <li><strong>Les organisateurs du BDH habilités</strong>, depuis l'espace organisateurs : prénom, nom, contact, équipe et points des participants.</li>
                 <li><strong>Les membres habilités de l'AIR</strong>, uniquement pour l'administration technique, la maintenance et la sécurité du serveur.</li>
                 <li><strong>OVH</strong>, hébergeur du serveur, en tant que prestataire technique.</li>
             </ul>
@@ -205,7 +205,7 @@
             <p>
                 Pour exercer ces droits, il suffit d'écrire à
                 <a href="mailto:bdh-douai@etu.imt-nord-europe.fr" class="couleur">bdh-douai@etu.imt-nord-europe.fr</a>
-                en indiquant le prénom, le nom et le numéro de téléphone utilisés à l'inscription. Des
+                en indiquant le prénom, le nom et le moyen de contact utilisés à l'inscription. Des
                 informations complémentaires peuvent être demandées en cas de doute sur l'identité du demandeur.
                 Une réponse est apportée dans un délai d'un mois au plus.
             </p>

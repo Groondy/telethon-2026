@@ -151,7 +151,7 @@
                     <tr>
                         <th>Prénom</th>
                         <th>Nom</th>
-                        <th>Téléphone</th>
+                        <th>Contact</th>
                         <th>Équipe</th>
                         <th>Points</th>
                         <th class="text-end">Actions</th>
@@ -168,7 +168,7 @@
 
                             <td>{{ $user->nom }}</td>
 
-                            <td>{{ \App\Support\Telephone::afficher($user->num_tel) }}</td>
+                            <td>{{ $user->contact }}</td>
 
                             <td>
                                 {{ $user->team->label ?? "" }}
@@ -459,8 +459,8 @@
                 <input type="text" name="nom" required maxlength="255" value="{{ old('nom') }}">
             </label>
             <label>
-                Téléphone
-                <input type="tel" name="num_tel" required inputmode="tel" placeholder="06 12 34 56 78" value="{{ old('num_tel') }}">
+                Contact
+                <input type="text" name="contact" required maxlength="255" placeholder="Téléphone, e-mail…" value="{{ old('contact') }}">
             </label>
             <p class="ajout-note">L'équipe est choisie automatiquement parmi les moins remplies.</p>
             <button type="submit" class="btn btn-sm btn-success">Ajouter</button>

@@ -42,10 +42,10 @@
                 </label>
 
                 <label class="input_groupe">
-                    <p class="titre">* Numéro de téléphone :</p>
-                    <p class="description">10 chiffres, par exemple 06 12 34 56 78</p>
-                    <input type="tel" name="num_tel" class="input" required inputmode="tel"
-                        autocomplete="tel" placeholder="06 12 34 56 78" value="{{ old('num_tel') }}" />
+                    <p class="titre">* Comment te contacter ?</p>
+                    <p class="description">Un numéro de téléphone ou une adresse e-mail, par exemple</p>
+                    <input type="text" name="contact" class="input" required maxlength="255"
+                        placeholder="06 12 34 56 78 ou prenom.nom@mail.fr" value="{{ old('contact') }}" />
                 </label>
             </div>
 

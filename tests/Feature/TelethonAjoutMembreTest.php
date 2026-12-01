@@ -37,26 +37,34 @@ class TelethonAjoutMembreTest extends TestCase
             ->assertDontSee('data-nom="Ada Admin"', false);
     }
 
-    public function test_le_telephone_est_affiche_et_cherchable(): void
+    public function test_le_contact_est_affiche_et_cherchable(): void
     {
-        User::factory()->create(['prenom' => 'Victor', 'nom' => 'Pages', 'num_tel' => '0612345678']);
-        User::factory()->create(['prenom' => 'Océane', 'nom' => 'Becker', 'num_tel' => '0798765432']);
+        User::factory()->create(['prenom' => 'Victor', 'nom' => 'Pages', 'contact' => '06 12 34 56 78']);
+        User::factory()->create(['prenom' => 'Océane', 'nom' => 'Becker', 'contact' => 'oceane@mail.fr']);
 
-        $this->actingAs($this->admin)->get('/telethon/dashboard')->assertSee('06 12 34 56 78');
+        $this->actingAs($this->admin)->get('/telethon/dashboard')
+            ->assertSee('06 12 34 56 78')
+            ->assertSee('oceane@mail.fr');
 
-        // Review Focus 3 : recherche avec un numéro formaté
-        $this->actingAs($this->admin)->get('/telethon/dashboard?search=06 12')
-            ->assertSee('Victor')
-            ->assertDontSee('Becker');
+        // Un numéro se trouve avec ou sans espaces
+        foreach (['06 12', '0612'] as $recherche) {
+            $this->actingAs($this->admin)->get('/telethon/dashboard?search=' . urlencode($recherche))
+                ->assertSee('Victor')
+                ->assertDontSee('Becker');
+        }
+
+        $this->actingAs($this->admin)->get('/telethon/dashboard?search=oceane@')
+            ->assertSee('Becker')
+            ->assertDontSee('Victor');
     }
 
     public function test_un_admin_ajoute_un_membre(): void
     {
-        $this->ajouter($this->admin, ['prenom' => 'Jules', 'nom' => 'Robert', 'num_tel' => '06 11 22 33 44'])
+        $this->ajouter($this->admin, ['prenom' => 'Jules', 'nom' => 'Robert', 'contact' => 'jules@mail.fr'])
             ->assertRedirect('/telethon/dashboard?search=x')
             ->assertSessionHas('success');
 
-        $membre = User::where('num_tel', '0611223344')->firstOrFail();
+        $membre = User::where('contact', 'jules@mail.fr')->firstOrFail();
         $this->assertNotNull($membre->team_uid);
         $this->assertNull($membre->email);
         $this->assertStringContainsString($membre->team->label, session('success'));
@@ -64,15 +72,15 @@ class TelethonAjoutMembreTest extends TestCase
 
     public function test_les_erreurs_vont_dans_le_sac_ajout_et_rouvrent_le_cadre(): void
     {
-        $this->ajouter($this->admin, ['prenom' => '', 'nom' => 'Robert', 'num_tel' => '12'])
-            ->assertSessionHasErrors(['prenom', 'num_tel'], null, 'ajout');
+        $this->ajouter($this->admin, ['prenom' => '', 'nom' => 'Robert', 'contact' => ''])
+            ->assertSessionHasErrors(['prenom', 'contact'], null, 'ajout');
 
         // Comme un navigateur : on suit la redirection vers le dashboard, le cadre doit se rouvrir avec la saisie
         // (assertSessionHasErrors fait vieillir le flash : on refait donc l'envoi dans une requête à part)
         $this->actingAs($this->admin)
             ->from('/telethon/dashboard')
             ->followingRedirects()
-            ->post(route('membres.store'), ['prenom' => '', 'nom' => 'Robert', 'num_tel' => '12'])
+            ->post(route('membres.store'), ['prenom' => '', 'nom' => 'Robert', 'contact' => ''])
             ->assertSee('data-ouvrir="1"', false)
             ->assertSee('value="Robert"', false);
     }
@@ -81,9 +89,17 @@ class TelethonAjoutMembreTest extends TestCase
     {
         $participant = User::factory()->create();
 
-        $this->ajouter($participant, ['prenom' => 'Jules', 'nom' => 'Robert', 'num_tel' => '0611223344'])
+        $this->ajouter($participant, ['prenom' => 'Jules', 'nom' => 'Robert', 'contact' => 'jules@mail.fr'])
             ->assertNotFound();
 
-        $this->assertFalse(User::where('num_tel', '0611223344')->exists());
+        $this->assertFalse(User::where('contact', 'jules@mail.fr')->exists());
+    }
+
+    public function test_un_doublon_de_prenom_et_nom_va_dans_le_sac_ajout(): void
+    {
+        User::factory()->create(['prenom' => 'Jules', 'nom' => 'Robert']);
+
+        $this->ajouter($this->admin, ['prenom' => 'Jules', 'nom' => 'Robert', 'contact' => 'jules@mail.fr'])
+            ->assertSessionHasErrors(['nom'], null, 'ajout');
     }
 }

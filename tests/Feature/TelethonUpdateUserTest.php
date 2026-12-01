@@ -119,36 +119,37 @@ class TelethonUpdateUserTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/<option\s+value="e1"\s+selected/', $html);
     }
 
-    public function test_un_admin_modifie_le_telephone(): void
+    public function test_un_admin_modifie_le_contact(): void
     {
-        $this->modifier($this->admin, ['prenom' => 'Victor', 'nom' => 'Pages', 'team_uid' => 'e1', 'num_tel' => '+33 7 11 22 33 44'])
+        $this->modifier($this->admin, ['prenom' => 'Victor', 'nom' => 'Pages', 'team_uid' => 'e1', 'contact' => 'victor@mail.fr'])
             ->assertRedirect(route('telethon.dashboard'));
 
-        $this->assertSame('0711223344', $this->participant->refresh()->num_tel);
+        $this->assertSame('victor@mail.fr', $this->participant->refresh()->contact);
     }
 
-    public function test_un_numero_deja_pris_est_refuse(): void
+    public function test_prendre_le_nom_d_un_autre_participant_est_refuse(): void
     {
-        User::factory()->create(['num_tel' => '0711223344']);
+        User::factory()->create(['prenom' => 'Louise', 'nom' => 'Martin']);
 
-        $this->modifier($this->admin, ['prenom' => 'Victor', 'nom' => 'Pages', 'team_uid' => 'e1', 'num_tel' => '07 11 22 33 44'])
-            ->assertSessionHasErrors('num_tel');
+        $this->modifier($this->admin, ['prenom' => 'louise', 'nom' => 'MARTIN', 'team_uid' => 'e1'])
+            ->assertSessionHasErrors('nom');
     }
 
-    public function test_garder_son_propre_numero_est_accepte(): void
+    public function test_garder_son_propre_nom_est_accepte(): void
     {
-        $this->participant->num_tel = '0711223344';
-        $this->participant->save();
-
-        $this->modifier($this->admin, ['prenom' => 'Victorien', 'nom' => 'Pages', 'team_uid' => 'e1', 'num_tel' => '0711223344'])
+        $this->modifier($this->admin, ['prenom' => 'Victor', 'nom' => 'Pages', 'team_uid' => 'e2'])
             ->assertSessionHasNoErrors();
 
-        $this->assertSame('Victorien', $this->participant->refresh()->prenom);
+        $this->assertSame('e2', $this->participant->refresh()->team_uid);
     }
 
-    public function test_la_page_affiche_le_champ_telephone(): void
+    public function test_la_page_affiche_le_champ_contact(): void
     {
+        $this->participant->contact = 'victor@mail.fr';
+        $this->participant->save();
+
         $this->actingAs($this->admin)->get($this->pageModification())
-            ->assertSee('name="num_tel"', false);
+            ->assertSee('name="contact"', false)
+            ->assertSee('value="victor@mail.fr"', false);
     }
 }

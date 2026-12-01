@@ -43,8 +43,8 @@
             <h2>4. Inscription</h2>
             <p>L'inscription est ouverte à tous, gratuitement, sans création de compte.</p>
             <ul>
-                <li>Elle demande un prénom, un nom et un numéro de téléphone.</li>
-                <li>Un numéro de téléphone ne peut servir qu'à une seule inscription.</li>
+                <li>Elle demande un prénom, un nom et un moyen de contact (numéro de téléphone ou adresse électronique, par exemple).</li>
+                <li>Une personne ne peut s'inscrire qu'une seule fois : un même prénom et nom ne peuvent pas être inscrits deux fois.</li>
                 <li>Les informations fournies doivent être exactes. Il est interdit d'inscrire une autre personne sans son accord ou d'utiliser une fausse identité.</li>
                 <li>L'équipe est attribuée automatiquement, parmi les équipes les moins remplies.</li>
             </ul>
@@ -63,7 +63,7 @@
             <p>
                 Les classements sont publics : le classement individuel de l'accueil affiche le
                 <strong>prénom et le nom</strong> des participants avec leur équipe et leurs points ; l'écran
-                diffusé pendant l'événement affiche le prénom et l'initiale du nom. Le numéro de téléphone
+                diffusé pendant l'événement affiche le prénom et l'initiale du nom. Le moyen de contact
                 n'est jamais affiché publiquement.
             </p>
             <p>

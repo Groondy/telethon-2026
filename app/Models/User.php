@@ -41,6 +41,7 @@ class User extends Authenticatable
         'email',
         'bio',
         'num_tel',
+        'contact',
         'uid_carte_etu',
         'lang_pref',
         'date_naissance',

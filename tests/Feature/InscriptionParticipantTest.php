@@ -16,7 +16,7 @@ class InscriptionParticipantTest extends TestCase
 
     private function donnees(int $i): array
     {
-        return ['prenom' => "Prénom$i", 'nom' => "Nom$i", 'num_tel' => sprintf('06000000%02d', $i)];
+        return ['prenom' => "Prénom$i", 'nom' => "Nom$i", 'contact' => sprintf('06000000%02d', $i)];
     }
 
     public function test_le_scope_participants_exclut_les_admins(): void
@@ -36,7 +36,7 @@ class InscriptionParticipantTest extends TestCase
         $p = InscriptionParticipant::creer($this->donnees(1), rgpd: true);
 
         $this->assertSame('Prénom1', $p->prenom);
-        $this->assertSame('0600000001', $p->num_tel);
+        $this->assertSame('0600000001', $p->contact);
         $this->assertNull($p->email);
         $this->assertNull($p->password);
         $this->assertTrue((bool) $p->RGPD);

@@ -42,9 +42,9 @@
                     </label>
 
                     <label class="input_groupe">
-                        <p class="titre">Numéro de téléphone :</p>
-                        <input type="tel" name="num_tel" class="input" inputmode="tel" placeholder="06 12 34 56 78"
-                            value="{{ old('num_tel', \App\Support\Telephone::afficher($user->num_tel)) }}" />
+                        <p class="titre">Contact :</p>
+                        <input type="text" name="contact" class="input" maxlength="255" placeholder="Téléphone, e-mail…"
+                            value="{{ old('contact', $user->contact) }}" />
                     </label>
 
                     <label class="input_groupe">
