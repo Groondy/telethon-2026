@@ -36,6 +36,18 @@ class TelethonAdminCommandTest extends TestCase
         $this->assertTrue(Hash::check('second22', User::where('email', 'orga@exemple.fr')->value('password')));
     }
 
+    public function test_un_e_mail_en_majuscules_retrouve_le_compte_existant(): void
+    {
+        User::factory()->create(['email' => 'lea.martin@exemple.fr']);
+
+        $this->artisan('telethon:admin', ['prenom' => 'Léa', 'nom' => 'Martin', 'email' => 'Lea.Martin@Exemple.fr'])
+            ->expectsQuestion(self::QUESTION, 'nouveaumdp')
+            ->assertSuccessful();
+
+        $this->assertSame(1, User::count());
+        $this->assertTrue(Hash::check('nouveaumdp', User::where('email', 'lea.martin@exemple.fr')->value('password')));
+    }
+
     public function test_mot_de_passe_trop_court_refuse(): void
     {
         $this->artisan('telethon:admin', ['prenom' => 'Baptiste', 'nom' => 'Orga', 'email' => 'orga@exemple.fr'])

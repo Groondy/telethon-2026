@@ -86,8 +86,8 @@ Route::get('/inscription/resultat', [InscriptionController::class, 'resultat'])-
 
 // Comptes organisateurs : création avec un code d'invitation personnel (`php artisan telethon:codes`)
 Route::get('/organisateurs/inscription', [AdminInscriptionController::class, 'formulaire'])->name('organisateurs.inscription');
-// 5 envois par minute et par adresse IP : empêche d'essayer des codes au hasard
-Route::post('/organisateurs/inscription', [AdminInscriptionController::class, 'enregistrer'])->middleware('throttle:5,1');
+// Les codes faux sont limités dans le contrôleur (10 par minute et par IP)
+Route::post('/organisateurs/inscription', [AdminInscriptionController::class, 'enregistrer']);
 Route::get('/telethon/tele', [TelethonController::class,'tele']);
 Route::get('/telethon/tele/donnees', [TelethonController::class, 'teleDonnees'])->name('tele.donnees');
 

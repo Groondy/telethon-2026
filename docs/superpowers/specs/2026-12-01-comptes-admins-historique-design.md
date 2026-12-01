@@ -43,7 +43,9 @@ les majuscules et chiffres sans caractères ambigus (pas de `0 O 1 I L`). La sai
 
 **Page publique `GET /organisateurs/inscription`** (mise en page `layouts.telethon`, classes de `telethon_form.scss`) :
 - champs : code, prénom, nom, e-mail, mot de passe (8 caractères minimum) et confirmation ;
-- `POST /organisateurs/inscription`, limité à 5 envois par minute et par IP (`throttle:5,1`) contre l'essai de codes au hasard ;
+- `POST /organisateurs/inscription` : seuls les codes faux sont comptés, 10 par minute et par IP, contre l'essai de codes au hasard
+  (une salle entière derrière le même Wi-Fi peut s'inscrire en même temps) ; au-delà : « trop de codes essayés : réessaie dans une minute. » ;
+- l'e-mail est enregistré en minuscules ; la connexion et `telethon:admin` le comparent aussi en minuscules ;
 - code invalide, déjà utilisé ou annulé → « Ce code n'est pas valable. » (même message dans tous les cas) ;
 - e-mail déjà utilisé par un compte → « Un compte existe déjà avec cet e-mail. » ;
 - en une transaction : création du compte, rôle organisateur de l'entité `telethon` (même logique que

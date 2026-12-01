@@ -10,12 +10,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 // Création d'un compte organisateur avec un code d'invitation (codes générés par `php artisan telethon:codes`)
 class AdminInscriptionController extends Controller
 {
     private const CODE_INVALIDE = "ce code n'est pas valable.";
+
+    // Seuls les codes faux sont comptés (10 par minute et par IP) : toute une salle peut s'inscrire
+    // en même temps derrière le même Wi-Fi, mais personne ne peut essayer des codes au hasard.
+    private const ESSAIS_PAR_MINUTE = 10;
 
     public function formulaire()
     {
@@ -44,7 +49,12 @@ class AdminInscriptionController extends Controller
 
         $email = mb_strtolower(trim($valide['email']));
 
+        $cle = 'code-admin:' . $request->ip();
+        if (RateLimiter::tooManyAttempts($cle, self::ESSAIS_PAR_MINUTE)) {
+            throw ValidationException::withMessages(['code' => 'trop de codes essayés : réessaie dans une minute.']);
+        }
         if (!CodesAdmin::estUtilisable($valide['code'])) {
+            RateLimiter::hit($cle, 60);
             throw ValidationException::withMessages(['code' => self::CODE_INVALIDE]);
         }
         if (User::whereRaw('lower(email) = ?', [$email])->exists()) {

@@ -42,6 +42,9 @@ class LoginController extends Controller
             'password' => ['required'],
         ]);
 
+        // Les e-mails des admins sont enregistrés en minuscules : « Lea.Martin@… » doit aussi marcher
+        $credentials['email'] = mb_strtolower(trim($credentials['email']));
+
         if (Auth::attempt($credentials,true)) {
             $request->session()->regenerate();
             return redirect('/');

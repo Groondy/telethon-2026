@@ -98,13 +98,43 @@ class TelethonInscriptionAdminTest extends TestCase
         $this->assertTrue(CodesAdmin::estUtilisable($code));
     }
 
-    public function test_les_essais_sont_limites_a_5_par_minute(): void
+    public function test_les_erreurs_ordinaires_ne_bloquent_pas_une_inscription_groupee(): void
     {
-        for ($i = 0; $i < 5; $i++) {
-            $this->post('/organisateurs/inscription', $this->donnees('AAAA-AAAA'))->assertRedirect();
+        // Toute une salle sur le même Wi-Fi (même IP) : seules les erreurs de code sont comptées
+        [$code] = CodesAdmin::generer(1);
+        for ($i = 0; $i < 12; $i++) {
+            $this->post('/organisateurs/inscription', $this->donnees($code, ['password_confirmation' => 'autrechose']))
+                ->assertSessionHasErrors('password');
         }
 
-        $this->post('/organisateurs/inscription', $this->donnees('AAAA-AAAA'))->assertStatus(429);
+        $this->post('/organisateurs/inscription', $this->donnees($code))->assertRedirect(route('telethon.dashboard'));
+    }
+
+    public function test_les_codes_faux_sont_limites_a_10_par_minute(): void
+    {
+        [$code] = CodesAdmin::generer(1);
+        for ($i = 0; $i < 10; $i++) {
+            $this->post('/organisateurs/inscription', $this->donnees('AAAA-AAAA'))
+                ->assertSessionHasErrors(['code' => "ce code n'est pas valable."]);
+        }
+
+        // Même un bon code est refusé tant que la minute n'est pas passée
+        $this->post('/organisateurs/inscription', $this->donnees($code))
+            ->assertSessionHasErrors(['code' => 'trop de codes essayés : réessaie dans une minute.']);
+        $this->assertTrue(CodesAdmin::estUtilisable($code));
+
+        $this->travel(61)->seconds();
+        $this->post('/organisateurs/inscription', $this->donnees($code))->assertRedirect(route('telethon.dashboard'));
+    }
+
+    public function test_connexion_avec_un_e_mail_en_majuscules(): void
+    {
+        [$code] = CodesAdmin::generer(1);
+        $this->post('/organisateurs/inscription', $this->donnees($code));
+        auth()->logout();
+
+        $this->post('/login', ['email' => 'Lea.Martin@Exemple.fr', 'password' => 'motdepasse'])->assertRedirect('/');
+        $this->assertAuthenticated();
     }
 
     public function test_la_page_de_connexion(): void

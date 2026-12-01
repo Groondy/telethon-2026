@@ -17,7 +17,8 @@ class TelethonAdmin extends Command
 
     public function handle(): int
     {
-        $email = $this->argument('email');
+        // En minuscules, comme à l'inscription : « Lea.Martin@… » retrouve le compte « lea.martin@… »
+        $email = mb_strtolower(trim($this->argument('email')));
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $this->error('Adresse e-mail invalide.');
@@ -32,7 +33,7 @@ class TelethonAdmin extends Command
         }
 
         DB::transaction(function () use ($email, $motDePasse) {
-            $admin = User::firstOrNew(['email' => $email]);
+            $admin = User::whereRaw('lower(email) = ?', [$email])->first() ?? new User(['email' => $email]);
             $admin->prenom = $this->argument('prenom');
             $admin->nom = $this->argument('nom');
             $admin->password = Hash::make($motDePasse);
