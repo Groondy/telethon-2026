@@ -76,7 +76,7 @@
                     </select>
                 </label>
                 <label class="input_groupe">
-                    <p class="titre">* Exemple : quelle taille ? ?</p>
+                    <p class="titre">* Exemple : quelle taille ?</p>
                     <select name="q3" class="input" required>
                         <option value="">Choisir une réponse</option>
                         @foreach (['1.80m', '1.70m', '2.00m'] as $reponse)
