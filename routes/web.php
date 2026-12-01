@@ -8,6 +8,7 @@ use App\Http\Controllers\ReseauSocialController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\EntiteController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\HistoriqueController;
 use App\Http\Controllers\InscriptionController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PostController;
@@ -68,6 +69,8 @@ use Illuminate\Support\Facades\Storage;
 
 
 Route::get('/telethon/dashboard', [TelethonController::class,'dashboard'])->name('telethon.dashboard');
+// Historique des actions des admins (qui a fait quoi et quand)
+Route::get('/telethon/historique', [HistoriqueController::class, 'index'])->name('telethon.historique');
 // HypAIR désactivé pour le Téléthon : remplacé par /inscription
 /*
 Route::get('/telethon/questions', function(){

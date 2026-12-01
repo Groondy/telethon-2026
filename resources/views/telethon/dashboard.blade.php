@@ -21,6 +21,10 @@
                 Accueil
             </a>
 
+            <a href="{{ route('telethon.historique') }}" class="btn btn-secondary">
+                Historique
+            </a>
+
             @if(config('telethon.tele_cle'))
                 <a href="{{ url('/telethon/tele') }}?cle={{ urlencode(config('telethon.tele_cle')) }}" class="btn btn-primary" target="_blank">
                     Affichage Télé

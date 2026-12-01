@@ -23,7 +23,7 @@ trait TelethonFixtures
     {
         DB::table('entites')->insertOrIgnore(['uid' => 'telethon', 'name' => 'Téléthon', 'type' => 'bureau', 'visible' => true]);
 
-        $admin = User::factory()->create(['prenom' => 'Ada', 'nom' => 'Admin'] + $attributs);
+        $admin = User::factory()->create($attributs + ['prenom' => 'Ada', 'nom' => 'Admin']);
         $role = (string) Str::uuid();
         DB::table('roles_list')->insert(['uid' => $role, 'name' => 'orga', 'ordre' => 0]);
         DB::table('roles')->insert(['entite_uid' => 'telethon', 'user_uid' => $admin->uid, 'role_uid' => $role]);
