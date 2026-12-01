@@ -60,6 +60,11 @@ use Illuminate\Support\Facades\Storage;
     Route::post('/telethon/objectifs/{goal}/update', [TelethonController::class, 'modifierObjectif'])->name('objectifs.update');
     Route::delete('/telethon/objectifs/{goal}', [TelethonController::class, 'supprimerObjectif'])->name('objectifs.destroy');
 
+    // Articles vendus et activités (boutons du cadre « Ajouter des points »)
+    Route::post('/telethon/articles', [TelethonController::class, 'ajouterArticle'])->name('articles.store');
+    Route::post('/telethon/articles/{article}/update', [TelethonController::class, 'modifierArticle'])->name('articles.update');
+    Route::delete('/telethon/articles/{article}', [TelethonController::class, 'supprimerArticle'])->name('articles.destroy');
+
 
 Route::get('/telethon/dashboard', [TelethonController::class,'dashboard'])->name('telethon.dashboard');
 // HypAIR désactivé pour le Téléthon : remplacé par /inscription

@@ -330,6 +330,82 @@
 
         </section>
 
+        {{-- Articles vendus et activités : boutons du cadre « Ajouter des points ».
+             Payant : points = prix × 100. Prix 0 = activité : points saisis.
+             Les modifier ou les supprimer ne change pas les points déjà gagnés. --}}
+        <section id="articles" class="objectifs-section articles-section">
+
+            <div class="table-header">
+                <h2>Articles et activités</h2>
+            </div>
+
+            <p class="articles-aide">Article payant : 100 points par euro, calculés tout seuls. Prix 0 = activité : indiquez les points.
+                Modifier ou supprimer un article ne change pas les points ni l'argent déjà gagnés.</p>
+
+            @if($errors->articles->any())
+                <div class="alert alert-danger">
+                    @foreach($errors->articles->all() as $error)
+                        <div>{{ $error }}</div>
+                    @endforeach
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('articles.store') }}" class="objectif-ajout">
+                @csrf
+                <input type="text" name="nom" class="form-control" placeholder="Nom (ex. Affiche)"
+                    required maxlength="50" value="{{ old('nom') }}">
+                <input type="number" name="prix" class="form-control" placeholder="Prix en €"
+                    required min="0" step="0.01" value="{{ old('prix') }}">
+                <input type="number" name="points" class="form-control" placeholder="Points (activité)"
+                    min="1" step="1" value="{{ old('points') }}">
+                <button type="submit" class="btn btn-success">Ajouter</button>
+            </form>
+
+            @if($item_ventes->isEmpty())
+                <p class="objectifs-vide">Aucun article pour l'instant.</p>
+            @else
+                <div class="table-container">
+                    <table class="table-objectifs">
+                        <thead>
+                            <tr><th>Nom</th><th>Prix (€)</th><th>Points</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach($item_ventes as $article)
+                                <tr>
+                                    <td>
+                                        <input type="text" name="nom" form="article-{{ $article->uid }}" class="form-control"
+                                            required maxlength="50" value="{{ $article->label }}" aria-label="Nom">
+                                    </td>
+                                    <td>
+                                        <input type="number" name="prix" form="article-{{ $article->uid }}" class="form-control"
+                                            required min="0" step="0.01" value="{{ $article->prix }}" aria-label="Prix en €">
+                                    </td>
+                                    <td>
+                                        {{-- Pris en compte seulement pour une activité (prix 0) --}}
+                                        <input type="number" name="points" form="article-{{ $article->uid }}" class="form-control"
+                                            min="1" step="1" value="{{ $article->value }}" aria-label="Points (activité)">
+                                    </td>
+                                    <td class="objectif-actions">
+                                        <form id="article-{{ $article->uid }}" method="POST" action="{{ route('articles.update', $article) }}">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-primary">Enregistrer</button>
+                                        </form>
+                                        <form method="POST" action="{{ route('articles.destroy', $article) }}"
+                                            onsubmit="return confirm('Supprimer cet article ? Les points déjà gagnés ne changent pas.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+
+        </section>
+
 
             {{--<div class="section-content">
                 <h2>Donnation :</h2>

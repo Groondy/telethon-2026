@@ -882,6 +882,12 @@
 
         input[name="titre"] { flex: 1 1 240px; }
         input[name="somme"] { flex: 0 1 160px; }
+        input[name="nom"] { flex: 1 1 200px; }
+        input[name="prix"], input[name="points"] { flex: 0 1 140px; }
+    }
+
+    .articles-aide {
+        margin: 0 0 12px;
     }
 
     .objectif-actions {

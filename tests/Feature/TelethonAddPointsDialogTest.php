@@ -44,8 +44,8 @@ class TelethonAddPointsDialogTest extends TestCase
 
         // 4 participants listés (l'admin est exclu), mais un seul cadre de points avec un bouton par article
         $this->assertSame(1, substr_count($html, 'id="points-dialog"'));
-        $this->assertSame(1, substr_count($html, 'Crêpe'));
-        $this->assertSame(1, substr_count($html, 'Gaufre'));
+        $this->assertSame(1, substr_count($html, '<strong>Crêpe</strong>'));
+        $this->assertSame(1, substr_count($html, '<strong>Gaufre</strong>'));
 
         // Chaque ligne a son bouton qui ouvre le cadre pour la bonne personne
         $this->assertSame(4, substr_count($html, 'data-points-url='));
