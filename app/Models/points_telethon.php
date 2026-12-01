@@ -23,6 +23,7 @@ class points_telethon extends Model
         'nb_points',
         'justificatif',
         'payant',
+        'admin_uid',
     ];
 
     protected $casts = [
@@ -32,5 +33,11 @@ class points_telethon extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'user_uid', 'uid');
+    }
+
+    // Admin qui a ajouté ces points (NULL pour les points ajoutés avant le suivi des admins)
+    public function admin()
+    {
+        return $this->belongsTo(User::class, 'admin_uid', 'uid');
     }
 }
