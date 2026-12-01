@@ -52,9 +52,11 @@
                     </label>
                 </div>
 
+                <p>Mot de passe oublié ? Contacte Baptiste.</p>
+
                 <p>
-                    <a href="" class="couleur">
-                        Mot de passe oublié ?
+                    <a href="{{ route('organisateurs.inscription') }}" class="couleur">
+                        J'ai un code d'organisateur
                     </a>
                 </p>
 

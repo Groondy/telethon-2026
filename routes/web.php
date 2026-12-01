@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminInscriptionController;
 use App\Http\Controllers\CalendrierController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\ControllerAccesController;
@@ -79,6 +80,11 @@ Route::get('/inscription', [InscriptionController::class, 'formulaire'])->name('
 // 10 envois par minute et par adresse IP : freine un script qui inscrirait de faux participants
 Route::post('/inscription', [InscriptionController::class, 'enregistrer'])->middleware('throttle:10,1');
 Route::get('/inscription/resultat', [InscriptionController::class, 'resultat'])->name('inscription.resultat');
+
+// Comptes organisateurs : création avec un code d'invitation personnel (`php artisan telethon:codes`)
+Route::get('/organisateurs/inscription', [AdminInscriptionController::class, 'formulaire'])->name('organisateurs.inscription');
+// 5 envois par minute et par adresse IP : empêche d'essayer des codes au hasard
+Route::post('/organisateurs/inscription', [AdminInscriptionController::class, 'enregistrer'])->middleware('throttle:5,1');
 Route::get('/telethon/tele', [TelethonController::class,'tele']);
 Route::get('/telethon/tele/donnees', [TelethonController::class, 'teleDonnees'])->name('tele.donnees');
 
