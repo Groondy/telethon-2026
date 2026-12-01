@@ -289,7 +289,7 @@
 
             <form method="POST" action="{{ route('objectifs.store') }}" class="objectif-ajout">
                 @csrf
-                <input type="text" name="titre" class="form-control" placeholder="Titre (ex. Rasage de Baptiste)"
+                <input type="text" name="titre" class="form-control" placeholder="Titre (ex. Saut dans la Scarpe)"
                     required maxlength="100" value="{{ old('titre') }}">
                 <input type="number" name="somme" class="form-control" placeholder="Montant en €"
                     required min="1" step="1" value="{{ old('somme') }}">

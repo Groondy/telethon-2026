@@ -57,30 +57,57 @@
 
             <div class="groupe card">
                 <label class="input_groupe">
-                    <p class="titre">* Exemple : quel est ton dessert préféré ?</p>
+                    <p class="titre">* Que préférerais tu manger ?</p>
                     <select name="q1" class="input" required>
                         <option value="">Choisir une réponse</option>
-                        @foreach (['Les crêpes', 'Les gaufres', 'Les bonbons'] as $reponse)
+                        @foreach (['Un escargot', 'Une grenouille', 'Des criquets', 'Un oeuf de 100 ans'] as $reponse)
                         <option @selected(old('q1')===$reponse)>{{ $reponse }}</option>
                         @endforeach
                     </select>
                 </label>
 
                 <label class="input_groupe">
-                    <p class="titre">* Exemple : plutôt sport ou jeux de société ?</p>
+                    <p class="titre">* Tu préfères quelle chaîne ?</p>
                     <select name="q2" class="input" required>
                         <option value="">Choisir une réponse</option>
-                        @foreach (['Sport', 'Jeux de société', 'Les deux !'] as $reponse)
+                        @foreach (['TF1', 'M6', 'CNews', 'Arte'] as $reponse)
                         <option @selected(old('q2')===$reponse)>{{ $reponse }}</option>
                         @endforeach
                     </select>
                 </label>
                 <label class="input_groupe">
-                    <p class="titre">* Exemple : quelle taille ?</p>
+                    <p class="titre">* Si tu étais obligé(e), tu participerais à quelle émission ?</p>
                     <select name="q3" class="input" required>
                         <option value="">Choisir une réponse</option>
-                        @foreach (['1.80m', '1.70m', '2.00m'] as $reponse)
+                        @foreach (['Koh Lanta', 'Fort Boyard', 'Pékin Express', 'Les Marseillais'] as $reponse)
                         <option @selected(old('q3')===$reponse)>{{ $reponse }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="input_groupe">
+                    <p class="titre">* Tu préfères ?</p>
+                    <select name="q4" class="input" required>
+                        <option value="">Choisir une réponse</option>
+                        @foreach (['Serpent cru', 'Sandwich de pied'] as $reponse)
+                        <option @selected(old('q4')===$reponse)>{{ $reponse }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="input_groupe">
+                    <p class="titre">* Tu es plus ?</p>
+                    <select name="q5" class="input" required>
+                        <option value="">Choisir une réponse</option>
+                        @foreach (['Aventure', 'Cuisine', 'Culture générale', 'Drama'] as $reponse)
+                        <option @selected(old('q5')===$reponse)>{{ $reponse }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="input_groupe">
+                    <p class="titre">* Tu préfères ?</p>
+                    <select name="q6" class="input" required>
+                        <option value="">Choisir une réponse</option>
+                        @foreach (['Paf goût puff', 'Puff goût paf', 'Puff goût pied', 'Pied goût paff'] as $reponse)
+                        <option @selected(old('q6')===$reponse)>{{ $reponse }}</option>
                         @endforeach
                     </select>
                 </label>
