@@ -135,7 +135,7 @@
                 <div class="goals-container">
 
                     <div class="goals-total">
-                        <span class="goals-label">Déjà collecté</span>
+                        <span class="goals-label">Déjà collecté cette semaine</span>
                         <strong class="goals-amount">{{ $euros($totalEuros) }}</strong>
 
                         <div class="goals-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $progression }}">
