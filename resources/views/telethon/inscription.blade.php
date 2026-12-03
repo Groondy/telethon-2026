@@ -106,7 +106,7 @@
                     <p class="titre">* Tu préfères ?</p>
                     <select name="q6" class="input" required>
                         <option value="">Choisir une réponse</option>
-                        @foreach (['Te faire engueler par Philippe Etchebest', 'Te prendre un 0 de Chris Marquez', 'Te faire interviewer par Elise Lucet (pour fraude fiscal)', 'Te prendre un tunnel de Stefan Bern'] as $reponse)
+                        @foreach (['Te faire engueuler par Philippe Etchebest', 'Te prendre un 0 de Chris Marques', 'Te faire interviewer par Élise Lucet (pour fraude fiscale)', 'Te prendre un tunnel de Stéphane Bern'] as $reponse)
                         <option @selected(old('q6')===$reponse)>{{ $reponse }}</option>
                         @endforeach
                     </select>
