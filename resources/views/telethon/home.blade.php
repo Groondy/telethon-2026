@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Téléthon 2026 – IMT Nord Europe</title>
-    <meta name="description" content="Le BDH d'IMT Nord Europe se mobilise pour le Téléthon 2026 : une semaine de défis, de jeux et d'animations pour faire avancer la recherche. Inscris-toi !">
+    <meta name="description" content="Le comité Téléthon d'IMT Nord Europe se mobilise pour l'édition 2026 : une semaine de défis, de jeux et d'animations pour faire avancer la recherche. Inscris-toi !">
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" type="image/png" sizes="192x192" href="/images/telethon/favicon/icon-192.png">
     <link rel="apple-touch-icon" href="/images/telethon/favicon/apple-touch-icon.png">
@@ -343,7 +343,7 @@
         <div class="section-title">
             <span class="section-tag">✦ LE PROGRAMME ✦</span>
             <h2>
-                Une semaine pour tout <span>casser !</span>
+                UNE SEMAINE POUR TOUT <span>CASSER !</span>
             </h2>
             <p>
                 Du jeudi 3 au mercredi 9 décembre.

@@ -106,8 +106,53 @@
                     <p class="titre">* Tu préfères ?</p>
                     <select name="q6" class="input" required>
                         <option value="">Choisir une réponse</option>
-                        @foreach (['Paf goût puff', 'Puff goût paf', 'Puff goût pied', 'Pied goût paff'] as $reponse)
+                        @foreach (['Te faire engueler par Philippe Etchebest', 'Te prendre un 0 de Chris Marquez', 'Te faire interviewer par Elise Lucet (pour fraude fiscal)', 'Te prendre un tunnel de Stefan Bern'] as $reponse)
                         <option @selected(old('q6')===$reponse)>{{ $reponse }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="input_groupe">
+                    <p class="titre">* Tu es plutôt ?</p>
+                    <select name="q7" class="input" required>
+                        <option value="">Choisir une réponse</option>
+                        @foreach (['Netflix', 'Amazon Prime', 'Youtube', 'Disney +'] as $reponse)
+                        <option @selected(old('q7')===$reponse)>{{ $reponse }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="input_groupe">
+                    <p class="titre">* Plutôt ?</p>
+                    <select name="q8" class="input" required>
+                        <option value="">Choisir une réponse</option>
+                        @foreach (['Pop corn salé', 'Pop corn sucré'] as $reponse)
+                        <option @selected(old('q8')===$reponse)>{{ $reponse }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="input_groupe">
+                    <p class="titre">* Selon toi, quelle est la taille de télé optimale ?</p>
+                    <select name="q9" class="input" required>
+                        <option value="">Choisir une réponse</option>
+                        @foreach (['32 pouces', '43 pouces', '50 pouces', '65 pouces'] as $reponse)
+                        <option @selected(old('q9')===$reponse)>{{ $reponse }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="input_groupe">
+                    <p class="titre">* De quelle couleur est le chat blanc dans Garfield ?</p>
+                    <select name="q10" class="input" required>
+                        <option value="">Choisir une réponse</option>
+                        @foreach (['Jaune', 'Orange', 'Rouge', 'Bleu canard'] as $reponse)
+                        <option @selected(old('q10')===$reponse)>{{ $reponse }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="input_groupe">
+                    <p class="titre">* Dans l'arc 2 de Ninjago, que dit Luffy à maître Chifou à la frame 2435 ?</p>
+                    <select name="q11" class="input" required>
+                        <option value="">Choisir une réponse</option>
+                        @foreach (['Bonjour Gunther', 'Où est donc ornicar', '3 petits douaisiens', 'Bien vu Sherlock !', 'Gotham a besoin de moi', 'Roi bobbbb !'] as $reponse)
+                        <option @selected(old('q11')===$reponse)>{{ $reponse }}</option>
                         @endforeach
                     </select>
                 </label>
