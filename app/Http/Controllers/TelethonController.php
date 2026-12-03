@@ -92,6 +92,7 @@ class TelethonController extends Controller
         $admin_telethon = $user && $user->organizerWithinEntities()->where("uid","telethon")->exists();
 
         $recherche = (string) $request->input('recherche', '');
+        $equipe = (string) $request->input('equipe', '');
 
         // Objectifs de dons : même total que l'écran télé ; barre du dernier objectif atteint (ou 0) au prochain
         $goals = Goal::orderBy('somme')->orderBy('id')->get();
@@ -113,13 +114,14 @@ class TelethonController extends Controller
             ->values();
 
         return view('telethon.home', compact(
-            'teams', 'players', 'admin_telethon', 'recherche',
+            'teams', 'players', 'admin_telethon', 'recherche', 'equipe',
             'goals', 'totalEuros', 'prochainObjectif', 'progression', 'programme'
         ));
     }
 
     /**
-     * Classement individuel, 10 par page, filtré par prénom/nom (2 lettres minimum).
+     * Classement individuel, 10 par page, filtré par prénom/nom (2 lettres minimum)
+     * et par équipe (uid).
      * Le rang est calculé sur tous les participants : à égalité de points, même rang.
      * Calcul en PHP : quelques centaines de participants, et la recherche ignore
      * accents et majuscules quelle que soit la base.
@@ -145,6 +147,11 @@ class TelethonController extends Controller
                 return str_contains($normaliser($joueur->prenom . ' ' . $joueur->nom), $recherche)
                     || str_contains($normaliser($joueur->nom . ' ' . $joueur->prenom), $recherche);
             })->values();
+        }
+
+        $equipe = (string) $request->input('equipe', '');
+        if ($equipe !== '' && Team::whereKey($equipe)->exists()) { // équipe inconnue : tout le monde
+            $joueurs = $joueurs->where('team_uid', $equipe)->values();
         }
 
         $parPage = 10;

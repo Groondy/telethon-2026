@@ -1250,11 +1250,15 @@ footer {
 
 // RECHERCHE ET PAGES DU CLASSEMENT INDIVIDUEL
 
+// Recherche et liste des équipes côte à côte ; l'une sous l'autre sur mobile
 .ranking-search {
+    display: flex;
+    gap: 14px;
     margin-bottom: 22px;
 
-    input {
-        width: 100%;
+    input,
+    select {
+        min-width: 0;
         padding: 13px 16px;
         font: inherit;
         font-size: 15px;
@@ -1269,6 +1273,24 @@ footer {
 
         &:focus {
             box-shadow: 4px 4px 0 var(--turquoise);
+        }
+    }
+
+    input {
+        flex: 1;
+    }
+
+    select {
+        flex: 0 0 auto;
+        max-width: 45%;
+        cursor: pointer;
+    }
+
+    @media (max-width: 550px) {
+        flex-direction: column;
+
+        select {
+            max-width: none;
         }
     }
 }

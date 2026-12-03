@@ -165,4 +165,37 @@ class TelethonRechercheClassementTest extends TestCase
             ->assertSee('id="recherche-classement"', false)
             ->assertSee('value="Vic"', false);
     }
+
+    public function test_le_filtre_d_equipe_garde_le_rang_general_et_se_cumule_avec_la_recherche(): void
+    {
+        $this->participant('Alice', 'Un', 50);
+        $this->participant('Bruno', 'Deux', 40, ['team_uid' => 'e2']);
+        $this->participant('Alain', 'Trois', 30, ['team_uid' => 'e2']);
+
+        $zone = $this->classement('/?equipe=e2');
+        $this->assertStringNotContainsString('Alice', $zone);
+        $this->assertMatchesRegularExpression('/>02<\/span>\s*<div class="team-info">\s*<strong>Bruno Deux/', $zone);
+        $this->assertMatchesRegularExpression('/>03<\/span>\s*<div class="team-info">\s*<strong>Alain Trois/', $zone);
+
+        $zone = $this->classement('/?equipe=e2&recherche=al');
+        $this->assertStringContainsString('Alain Trois', $zone);
+        $this->assertStringNotContainsString('Bruno', $zone);
+        $this->assertStringNotContainsString('Alice', $zone);
+    }
+
+    public function test_les_pages_gardent_l_equipe_et_une_equipe_inconnue_affiche_tout(): void
+    {
+        $this->douzeParticipants(); // tous dans e1
+        $this->assertStringContainsString('equipe=e1', $this->classement('/?equipe=e1'));
+        $this->assertStringContainsString('Joueur01', $this->classement('/?equipe=inconnue'));
+    }
+
+    public function test_la_liste_des_equipes_est_presente_avec_l_equipe_choisie(): void
+    {
+        $this->get('/?equipe=e2')
+            ->assertOk()
+            ->assertSee('name="equipe"', false)
+            ->assertSee('Toutes les équipes')
+            ->assertSee('<option value="e2" selected>Nabilla</option>', false);
+    }
 }

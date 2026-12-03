@@ -246,6 +246,12 @@
                             <input type="search" name="recherche" value="{{ $recherche }}"
                                 placeholder="Rechercher un prénom ou un nom…" aria-label="Rechercher dans le classement individuel"
                                 autocomplete="off">
+                            <select name="equipe" aria-label="Filtrer le classement individuel par équipe">
+                                <option value="">Toutes les équipes</option>
+                                @foreach ($teams->sortBy('label') as $team)
+                                <option value="{{ $team->uid }}" @selected($equipe === $team->uid)>{{ $team->label }}</option>
+                                @endforeach
+                            </select>
                         </form>
 
                         <div id="classement-individuel">
@@ -265,7 +271,7 @@
                                 </span>
                             </div>
                             @empty
-                            <p class="ranking-empty">{{ $recherche !== '' ? 'Personne ne correspond à cette recherche.' : 'Aucun participant pour le moment.' }}</p>
+                            <p class="ranking-empty">{{ $recherche !== '' || $equipe !== '' ? 'Personne ne correspond à cette recherche.' : 'Aucun participant pour le moment.' }}</p>
                             @endforelse
 
                             @if ($players->hasPages())
@@ -471,11 +477,23 @@
             }
 
             function urlRecherche() {
+                const parametres = new URLSearchParams();
                 const texte = form.elements.recherche.value.trim();
-                return @json(route('accueil')) + (texte ? '?recherche=' + encodeURIComponent(texte) : '') + '#classement';
+                if (texte) parametres.set('recherche', texte);
+                if (form.elements.equipe.value) parametres.set('equipe', form.elements.equipe.value);
+                const suite = parametres.toString();
+                return @json(route('accueil')) + (suite ? '?' + suite : '') + '#classement';
             }
 
-            form.addEventListener('input', function() {
+            // Choix d'une équipe : tout de suite ; frappe dans la recherche : après une courte pause
+            form.addEventListener('change', function(e) {
+                if (e.target.name !== 'equipe') return;
+                clearTimeout(minuteur);
+                charger(urlRecherche());
+            });
+
+            form.addEventListener('input', function(e) {
+                if (e.target.name !== 'recherche') return;
                 clearTimeout(minuteur);
                 minuteur = setTimeout(function() {
                     charger(urlRecherche());
