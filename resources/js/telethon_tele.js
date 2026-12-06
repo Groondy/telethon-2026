@@ -212,25 +212,97 @@ flash.addEventListener("animationiteration", passageFlash);
 
 const fileAnnonces = [];
 let annonceEnCours = false;
+
+// Préchargement du fichier audio
+const audioAnnonce = [
+    new Audio("/sons/allo.mp3"),
+    new Audio("/sons/finkielkraut.mp3"),
+    new Audio("/sons/mer_noire.mp3"),
+    //new Audio("/sons/patron.mp3"),
+    new Audio("/sons/tigre.mp3")
+];
+let audioAnnonce_num=0;
+audioAnnonce.forEach(a => {
+    a.preload = "auto";
+});
+
+// Autorisation audio après la première interaction
+let audioAutorise = false;
+
+function autoriserAudio() {
+    if (audioAutorise) return;
+
+    audioAutorise = true;
+
+    audioAnnonce[audioAnnonce_num].play()
+        .then(() => {
+            audioAnnonce[audioAnnonce_num].pause();
+            audioAnnonce[audioAnnonce_num].currentTime = 0;
+        })
+        .catch(() => {});
+
+    document.removeEventListener("click", autoriserAudio);
+    document.removeEventListener("keydown", autoriserAudio);
+}
+
+document.addEventListener("click", autoriserAudio);
+document.addEventListener("keydown", autoriserAudio);
+
+
+// Ajouter des annonces
 function annoncer(objectifs) {
     fileAnnonces.push(...objectifs);
-    if (!annonceEnCours) suivante();
+
+    if (!annonceEnCours) {
+        suivante();
+    }
 }
-function suivante() {
+
+
+// Afficher et lire l'annonce suivante
+async function suivante() {
+    audioAnnonce_num=Math.floor(Math.random() * 4);
     const objectif = fileAnnonces.shift();
     const annonce = $("annonce");
+
     if (!objectif) {
         annonce.hidden = true;
         annonceEnCours = false;
         return;
     }
+
     annonceEnCours = true;
+
     $("annonce-titre").textContent =
         `🎉 ${objectif.titre} · ${formaterEuros(objectif.somme)}`;
+
     annonce.hidden = false;
+
+    // Rejouer l'animation
     annonce.style.animation = "none";
     void annonce.offsetWidth;
-    annonce.style.animation = ""; // rejoue l'entrée
+    annonce.style.animation = "";
+
+    // Lecture du MP3
+    if (audioAutorise) {
+        try {
+            audioAnnonce[audioAnnonce_num].pause();
+            audioAnnonce[audioAnnonce_num].currentTime = 0;
+
+            await audioAnnonce[audioAnnonce_num].play();
+
+            // Attendre la fin du MP3
+            await new Promise(resolve => {
+                audioAnnonce[audioAnnonce_num].onended = resolve;
+                audioAnnonce[audioAnnonce_num].onerror = resolve;
+            });
+
+        } catch (erreur) {
+            console.warn("Impossible de lire le MP3 :", erreur);
+        }
+    }
+
+    // Attendre la durée minimale d'affichage
     setTimeout(suivante, DUREE_ANNONCE);
 }
 
